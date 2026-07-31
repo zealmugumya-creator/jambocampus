@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Travel Guide & Documents — JamboCampus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@0,300;0,400;0,500&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#0a3d1f;--leaf:#1a7a40;--lime:#6fc93f;--gold:#f5c842;--amber:#b8860b;--cream:#faf8f2;--ink:#0d1a0f;--mist:#e8f0e9;--coral:#ff6b6b;--gray:#6b7a6d;--border:rgba(10,61,31,0.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);line-height:1.6}
+h1,h2,h3,h4{font-family:'Syne',sans-serif;letter-spacing:-0.02em;color:var(--forest)}
+a{color:var(--leaf)}
+nav{position:sticky;top:0;z-index:10;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;background:var(--forest)}
+.nav-logo{font-family:'Syne';font-size:20px;font-weight:800;color:#fff;text-decoration:none}
+.nav-logo span{color:var(--gold)}
+.nav-back{color:rgba(255,255,255,.7);text-decoration:none;font-size:14px}
+.hero{background:var(--forest);color:#fff;padding:56px 5% 64px}
+.hero h1{color:#fff;font-size:clamp(30px,5vw,46px);max-width:720px;margin-bottom:14px}
+.hero p{color:rgba(255,255,255,.7);max-width:620px;font-size:17px}
+.wrap{max-width:900px;margin:0 auto;padding:48px 5% 80px}
+.toc{display:flex;gap:10px;flex-wrap:wrap;margin:-32px auto 0;max-width:900px;padding:0 5%;position:relative;z-index:5}
+.toc a{background:#fff;border:1px solid var(--border);border-radius:100px;padding:8px 16px;font-size:13px;font-weight:600;color:var(--forest);text-decoration:none;box-shadow:0 4px 16px rgba(10,61,31,.06)}
+.toc a:hover{background:var(--forest);color:var(--gold)}
+section{margin-bottom:48px;scroll-margin-top:80px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--leaf);margin-bottom:8px}
+h2{font-size:28px;margin-bottom:8px}
+section>p{color:var(--gray);margin-bottom:20px}
+.card{background:#fff;border:1px solid var(--border);border-radius:20px;padding:26px;margin-bottom:18px}
+.card h3{font-size:18px;margin-bottom:6px}
+.steps{counter-reset:s;list-style:none}
+.steps li{position:relative;padding:14px 0 14px 48px;border-bottom:1px solid var(--border)}
+.steps li:last-child{border-bottom:none}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:32px;height:32px;background:var(--mist);color:var(--leaf);border-radius:9px;font-family:'Syne';font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.steps li strong{color:var(--forest)}
+.check{list-style:none}
+.check li{padding:8px 0 8px 30px;position:relative}
+.check li::before{content:'✓';position:absolute;left:0;color:var(--leaf);font-weight:800}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;font-size:14px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}
+th{background:var(--mist);font-family:'Syne';font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-block;padding:2px 9px;border-radius:100px;font-size:11px;font-weight:700}
+.tag.free{background:rgba(111,201,63,.15);color:var(--leaf)}
+.tag.visa{background:rgba(245,200,66,.25);color:var(--amber)}
+.callout{background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.4);border-radius:14px;padding:16px 18px;font-size:14px;color:#7a5c00;margin-bottom:20px}
+.callout.warn{background:rgba(255,107,107,.08);border-color:rgba(255,107,107,.3);color:#a13}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cta{background:var(--forest);border-radius:24px;padding:36px;text-align:center;color:#fff;margin-top:40px}
+.cta h3{color:#fff;font-size:24px;margin-bottom:10px}
+.cta p{color:rgba(255,255,255,.7);margin-bottom:20px}
+.btn{display:inline-block;background:var(--gold);color:var(--forest);padding:14px 28px;border-radius:100px;font-family:'Syne';font-weight:800;text-decoration:none}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">Jambo<span>Campus</span></a>
+  <a href="index.html" class="nav-back">← Back to site</a>
+</nav>
+
+<div class="hero">
+  <div style="max-width:900px;margin:0 auto">
+    <div class="eyebrow" style="color:var(--gold)">Travel guide</div>
+    <h1>Everything you need to leave the country — explained simply.</h1>
+    <p>Most Ugandan students have never travelled abroad because nobody explained the paperwork. This is your plain-language guide: passport, visas, health, money, and what a JamboCampus trip actually includes.</p>
+  </div>
+</div>
+
+<div class="toc">
+  <a href="#passport">Passport</a>
+  <a href="#health">Yellow fever</a>
+  <a href="#visas">Visas by country</a>
+  <a href="#checklist">Pre-departure checklist</a>
+  <a href="#hotels">Hotels & food</a>
+  <a href="#sightseeing">Sightseeing</a>
+  <a href="#money">Money & safety</a>
+</div>
+
+<div class="wrap">
+
+  <div class="callout warn">
+    <strong>Important:</strong> Border and visa rules change often. The details below are a general guide for Ugandan passport holders as of 2026 — always confirm the latest requirements with the destination's embassy or your JamboCampus coordinator before you pay for a trip.
+  </div>
+
+  <section id="passport">
+    <div class="eyebrow">Step one</div>
+    <h2>Get your Ugandan passport</h2>
+    <p>You cannot leave the country without one. Start here even before you can afford a trip — while your credits build.</p>
+    <div class="card">
+      <ol class="steps">
+        <li><strong>Get your National ID (NIN) first.</strong> You need a valid National Identification Number to apply. If you've lost your ID, sort that out at NIRA first.</li>
+        <li><strong>Apply online</strong> at the Directorate of Citizenship & Immigration Control portal (<span class="muted">immigration.go.ug</span>). Fill the e-passport application and book an appointment.</li>
+        <li><strong>Pay the fee.</strong> An ordinary 34-page e-passport is around <strong>UGX 250,000</strong> (48-page and express options cost more). Pay via the bank/PRN slip generated by the portal.</li>
+        <li><strong>Attend your appointment</strong> at Kampala (Kololo) or a regional office for biometric capture (photo + fingerprints).</li>
+        <li><strong>Collect your passport</strong> — typically about <strong>10+ working days</strong> later. Keep the collection slip.</li>
+      </ol>
+    </div>
+    <div class="callout">Your passport must be valid for at least <strong>6 months beyond your travel date</strong> and have at least 2 blank pages. Many countries reject travellers who ignore this.</div>
+  </section>
+
+  <section id="health">
+    <div class="eyebrow">Step two</div>
+    <h2>Yellow fever certificate</h2>
+    <p>This small yellow booklet is required to <em>re-enter Uganda</em> and to enter many African countries. Get it early.</p>
+    <div class="card">
+      <ul class="check">
+        <li>Get vaccinated at a certified centre (e.g. major hospitals / port health). You receive an official <strong>“Yellow Card” (ICVP)</strong>.</li>
+        <li>The vaccine is valid for <strong>life</strong> — one dose covers all your future trips.</li>
+        <li>Carry the physical card with your passport on every trip. Some borders check it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="visas">
+    <div class="eyebrow">Step three</div>
+    <h2>Visa requirements by destination</h2>
+    <p>Good news: as an East African Community citizen, your easiest first trips need <strong>no visa at all</strong>.</p>
+    <table>
+      <thead><tr><th>Destination</th><th>For Ugandans</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td><strong>🇰🇪 Kenya</strong></td><td><span class="tag free">No visa</span></td><td>EAC free movement — enter with passport (or National ID). No eTA needed for EAC citizens.</td></tr>
+        <tr><td><strong>🇷🇼 Rwanda</strong></td><td><span class="tag free">No visa</span></td><td>EAC — enter visa-free with passport or National ID.</td></tr>
+        <tr><td><strong>🇹🇿 Tanzania / Zanzibar</strong></td><td><span class="tag free">No visa</span></td><td>EAC visa-free. <strong>Zanzibar requires mandatory travel insurance</strong> bought before arrival — included in your package.</td></tr>
+        <tr><td><strong>🇦🇪 UAE (Dubai)</strong></td><td><span class="tag visa">Visa needed</span></td><td>Tourist visa arranged before travel (usually via airline/agent). We handle the application for members.</td></tr>
+        <tr><td><strong>🇪🇬 Egypt</strong></td><td><span class="tag visa">Visa needed</span></td><td>e-Visa available online. We assist with the application and documents.</td></tr>
+        <tr><td><strong>🇿🇦 South Africa</strong></td><td><span class="tag visa">Visa needed</span></td><td>Apply at the embassy with bank statements + itinerary. Plan several weeks ahead.</td></tr>
+        <tr><td><strong>🇹🇷 Turkey</strong></td><td><span class="tag visa">Visa needed</span></td><td>e-Visa available online for eligible travellers. We guide you through it.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:18px">For any visa trip, JamboCampus prepares your file: invitation/booking confirmations, itinerary, return tickets and insurance. <strong>You keep your money staged</strong> — you never pay the full trip until your visa is approved.</div>
+  </section>
+
+  <section id="checklist">
+    <div class="eyebrow">Before you fly</div>
+    <h2>Pre-departure checklist</h2>
+    <div class="grid2">
+      <div class="card">
+        <h3>Documents to carry</h3>
+        <ul class="check">
+          <li>Passport (valid 6+ months)</li>
+          <li>Visa / e-visa printout (if required)</li>
+          <li>Yellow fever card</li>
+          <li>Return flight / trip itinerary</li>
+          <li>Hotel booking confirmation</li>
+          <li>Travel insurance certificate</li>
+          <li>2 printed passport photos (spare)</li>
+          <li>Some cash in USD + your bank card</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Smart packing</h3>
+        <ul class="check">
+          <li>Photocopy of passport (kept separately)</li>
+          <li>Phone + charger + power bank</li>
+          <li>Universal travel adapter</li>
+          <li>Personal medication (in original packaging)</li>
+          <li>Weather-appropriate clothes</li>
+          <li>Comfortable walking shoes</li>
+          <li>Small day bag for excursions</li>
+          <li>JamboCampus WhatsApp emergency number saved</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="hotels">
+    <div class="eyebrow">What's included</div>
+    <h2>Hotels &amp; food</h2>
+    <p>Every JamboCampus package is all-inclusive of accommodation and the meals listed on the trip. Here's the standard we book to.</p>
+    <div class="card">
+      <h3>Accommodation standard</h3>
+      <ul class="check">
+        <li><strong>Vetted 3-star (or better) hotels</strong> in safe, central neighbourhoods — never isolated.</li>
+        <li><strong>Twin-sharing rooms</strong> by default (this keeps prices low); single rooms available as a paid upgrade.</li>
+        <li>All rooms have private bathrooms, Wi-Fi and daily housekeeping.</li>
+        <li>Breakfast included at every hotel; additional meals as stated per trip.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Food on the trip</h3>
+      <ul class="check">
+        <li>Daily hotel breakfast.</li>
+        <li>Selected group dinners at real local restaurants (a highlight of the experience).</li>
+        <li>Dietary needs (halal, vegetarian, allergies) — tell your coordinator in advance and we arrange it.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="sightseeing">
+    <div class="eyebrow">The experiences</div>
+    <h2>Sightseeing &amp; activities</h2>
+    <p>Each destination has its signature moments. All entry fees and guides for the listed activities are included in your package price.</p>
+    <div class="grid2">
+      <div class="card"><h3>🦁 Kenya</h3><p style="color:var(--gray)">Maasai Mara game drive, Nairobi city tour, Karen Blixen Museum, giraffe centre.</p></div>
+      <div class="card"><h3>🦍 Rwanda</h3><p style="color:var(--gray)">Kigali Genocide Memorial, Volcanoes National Park foothills, clean-city walking tour, optional gorilla permit.</p></div>
+      <div class="card"><h3>🏝️ Zanzibar</h3><p style="color:var(--gray)">Stone Town heritage walk, spice farm tour, Nungwi beaches, snorkelling day trip.</p></div>
+      <div class="card"><h3>🏙️ Dubai</h3><p style="color:var(--gray)">Burj Khalifa, desert safari with BBQ, Dubai Mall &amp; fountains, dhow dinner cruise, Gold Souk.</p></div>
+      <div class="card"><h3>🐪 Egypt</h3><p style="color:var(--gray)">Giza Pyramids &amp; Sphinx, Egyptian Museum, Nile felucca sail, Khan el-Khalili bazaar.</p></div>
+      <div class="card"><h3>🕌 Turkey</h3><p style="color:var(--gray)">Hagia Sophia, Blue Mosque, Bosphorus cruise between two continents, Grand Bazaar.</p></div>
+    </div>
+  </section>
+
+  <section id="money">
+    <div class="eyebrow">Practical</div>
+    <h2>Money &amp; staying safe</h2>
+    <div class="card">
+      <ul class="check">
+        <li><strong>Carry USD</strong> for international trips — it's accepted or easily exchanged almost everywhere. Change to local currency at the airport or a licensed forex.</li>
+        <li><strong>Tell your bank</strong> you're travelling so your card isn't blocked abroad.</li>
+        <li><strong>Travel in the group</strong> — there's safety in numbers, and your coordinator is always reachable.</li>
+        <li><strong>Emergency reserve:</strong> every trip carries a small emergency fund and the contacts of the nearest Ugandan mission.</li>
+        <li><strong>Insurance:</strong> every trip includes travel insurance covering emergency medical, cancellation and lost luggage.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="cta">
+    <h3>Ready to make it real?</h3>
+    <p>Start building your travel credits today — even at UGX 10,000/month.</p>
+    <a href="index.html" class="btn">Join JamboCampus →</a>
+  </div>
+
+</div>
+
+<script src="assets/jambo.js"></script>
+</body>
+</html>

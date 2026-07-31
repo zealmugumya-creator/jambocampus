@@ -1,0 +1,79 @@
+/* ============================================================
+   JamboCampus — shared frontend config + Supabase helpers
+   ------------------------------------------------------------
+   THE ONLY THINGS YOU NORMALLY NEED TO EDIT ARE IN CONFIG BELOW.
+   ============================================================ */
+
+const JAMBO = {
+  // ⬇️  CHANGE THIS to your real WhatsApp number (international format, no +, no spaces)
+  WHATSAPP_NUMBER: "256700000000",
+
+  // Public site URL (used to build shareable referral links). Update after you deploy.
+  SITE_URL: "https://jambocampus.pages.dev",
+
+  // Supabase (publishable key — safe to expose in the browser)
+  SUPABASE_URL: "https://vyrctsiyaihsysgpozdm.supabase.co",
+  SUPABASE_KEY: "sb_publishable_gIo704Cn8Kf7IAK3CReEGg_ZD_LJq6k",
+};
+
+/* ---------- Supabase REST helpers (no external library needed) ---------- */
+
+async function jamboRpc(fn, params) {
+  const res = await fetch(`${JAMBO.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: {
+      apikey: JAMBO.SUPABASE_KEY,
+      Authorization: `Bearer ${JAMBO.SUPABASE_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(params || {}),
+  });
+  const text = await res.text();
+  let data;
+  try { data = text ? JSON.parse(text) : null; } catch { data = text; }
+  if (!res.ok) throw new Error(typeof data === "string" ? data : (data && data.message) || "Request failed");
+  return data;
+}
+
+async function jamboSelect(pathAndQuery) {
+  const res = await fetch(`${JAMBO.SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
+    headers: {
+      apikey: JAMBO.SUPABASE_KEY,
+      Authorization: `Bearer ${JAMBO.SUPABASE_KEY}`,
+    },
+  });
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+/* ---------- Small utilities ---------- */
+
+function jamboWaLink(text) {
+  const base = `https://wa.me/${JAMBO.WHATSAPP_NUMBER}`;
+  return text ? `${base}?text=${encodeURIComponent(text)}` : base;
+}
+
+function jamboRefLink(code) {
+  return `${JAMBO.SITE_URL}/?ref=${code}`;
+}
+
+function jamboFmt(n) {
+  return Number(n || 0).toLocaleString("en-US");
+}
+
+// Rewrite every wa.me/256700000000 placeholder link on the page to the configured number
+function jamboApplyWhatsappLinks() {
+  document.querySelectorAll('a[href*="wa.me/256700000000"]').forEach((a) => {
+    const url = new URL(a.getAttribute("href"), location.href);
+    const text = url.searchParams.get("text");
+    a.setAttribute("href", jamboWaLink(text ? decodeURIComponent(text) : ""));
+  });
+}
+
+// Read ?ref= from the URL so shared links pre-fill the referral field
+function jamboRefFromUrl() {
+  const u = new URLSearchParams(location.search);
+  return (u.get("ref") || u.get("code") || "").trim().toUpperCase();
+}
+
+document.addEventListener("DOMContentLoaded", jamboApplyWhatsappLinks);

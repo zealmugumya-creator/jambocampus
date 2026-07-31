@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — JamboCampus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@0,400;0,500&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#0a3d1f;--leaf:#1a7a40;--lime:#6fc93f;--gold:#f5c842;--cream:#faf8f2;--ink:#0d1a0f;--mist:#e8f0e9;--coral:#ff6b6b;--gray:#6b7a6d;--border:rgba(10,61,31,0.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink)}
+h1,h2,h3{font-family:'Syne',sans-serif;letter-spacing:-0.02em}
+nav{padding:16px 5%;display:flex;justify-content:space-between;align-items:center;background:var(--ink)}
+.nav-logo{font-family:'Syne';font-size:20px;font-weight:800;color:#fff;text-decoration:none}
+.nav-logo span{color:var(--gold)}
+.nav-logo small{font-size:11px;color:var(--gray);font-weight:400;margin-left:6px}
+.wrap{max-width:1100px;margin:0 auto;padding:32px 4% 80px}
+.gate{max-width:400px;margin:80px auto;background:#fff;border-radius:24px;padding:36px;border:1px solid var(--border)}
+.gate h1{font-size:24px;color:var(--forest);margin-bottom:20px}
+label{font-size:12px;font-weight:600;color:var(--forest);display:block;margin-bottom:6px}
+input{width:100%;padding:13px 15px;border:1.5px solid var(--border);border-radius:10px;font-size:15px;background:var(--cream);outline:none;margin-bottom:14px}
+input:focus{border-color:var(--leaf)}
+.btn{padding:12px 20px;background:var(--forest);color:var(--gold);border:none;border-radius:100px;font-family:'Syne';font-weight:700;font-size:14px;cursor:pointer}
+.btn:hover{background:var(--leaf)}
+.btn.sm{padding:7px 14px;font-size:12px}
+.btn.ghost{background:transparent;color:var(--forest);border:1.5px solid var(--border)}
+.err{color:var(--coral);font-size:13px;min-height:18px}
+.hidden{display:none}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}
+.stat .n{font-family:'Syne';font-size:30px;font-weight:800;color:var(--forest)}
+.stat .l{font-size:12px;color:var(--gray);margin-top:2px}
+.bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.bar input{margin-bottom:0;width:auto;flex:1;min-width:200px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--border);font-size:13px}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border)}
+th{background:var(--mist);font-family:'Syne';font-size:12px;color:var(--forest);text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:none}
+.pill{display:inline-block;padding:3px 10px;border-radius:100px;font-size:11px;font-weight:600}
+.pill.active{background:rgba(111,201,63,.15);color:var(--leaf)}
+.pill.waitlist{background:rgba(245,200,66,.2);color:var(--amber,#b8860b)}
+.pill.pending{background:rgba(96,165,250,.15);color:#2563eb}
+.pill.cancelled{background:rgba(255,107,107,.15);color:var(--coral)}
+.muted{color:var(--gray)}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--forest);color:#fff;padding:14px 20px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);transition:all .3s;z-index:50}
+.toast.show{opacity:1;transform:translateY(0)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}table{font-size:12px}th,td{padding:9px 8px}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">Jambo<span>Campus</span> <small>admin</small></a>
+  <a href="index.html" class="nav-logo" style="font-size:13px;color:rgba(255,255,255,.6)">← Site</a>
+</nav>
+
+<div id="gate" class="wrap">
+  <div class="gate">
+    <h1>Admin sign-in</h1>
+    <label>Admin passcode</label>
+    <input id="pass" type="password" placeholder="Enter passcode" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn" onclick="login()">Sign in</button>
+    <div class="err" id="gate-err" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<div id="panel" class="wrap hidden">
+  <div class="stats" id="stats"></div>
+  <div class="bar">
+    <input id="search" placeholder="Search name, phone, code, university…" oninput="renderTable()">
+    <button class="btn ghost sm" onclick="refresh()">↻ Refresh</button>
+    <button class="btn ghost sm" onclick="exportCsv()">⬇ Export CSV</button>
+  </div>
+  <div style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>Member</th><th>Phone</th><th>Uni</th><th>Tier</th><th>Status</th>
+        <th>Credits</th><th>Code</th><th>Ref by</th><th>Refs</th><th>Joined</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="assets/jambo.js"></script>
+<script>
+let PASS=null, DATA=[];
+
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
+function fmtDate(s){try{return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});}catch(e){return '';}}
+
+async function login(){
+  const pass=document.getElementById('pass').value;
+  const err=document.getElementById('gate-err');
+  err.textContent='Checking…';
+  try{
+    const res=await jamboRpc('jambo_admin_list',{p_passcode:pass});
+    if(res.error){err.textContent='Wrong passcode.';return;}
+    PASS=pass;
+    document.getElementById('gate').classList.add('hidden');
+    document.getElementById('panel').classList.remove('hidden');
+    fill(res);
+  }catch(e){err.textContent='Error: '+e.message;}
+}
+
+async function refresh(){
+  try{const res=await jamboRpc('jambo_admin_list',{p_passcode:PASS});fill(res);toast('Refreshed');}
+  catch(e){toast('Refresh failed');}
+}
+
+function fill(res){
+  const s=res.stats||{};
+  document.getElementById('stats').innerHTML=[
+    ['Total members',s.members||0],['Active (paid)',s.active||0],
+    ['Trips live',s.trips||0],['Universities',s.universities||0]
+  ].map(([l,n])=>`<div class="stat"><div class="n">${jamboFmt(n)}</div><div class="l">${l}</div></div>`).join('');
+  DATA=res.members||[];
+  renderTable();
+}
+
+function renderTable(){
+  const q=(document.getElementById('search').value||'').toLowerCase();
+  const rows=DATA.filter(m=>!q||[m.first_name,m.last_name,m.phone,m.referral_code,m.university].join(' ').toLowerCase().includes(q));
+  document.getElementById('tbody').innerHTML=rows.map(m=>`
+    <tr>
+      <td><strong>${m.first_name||''} ${m.last_name||''}</strong></td>
+      <td>${m.phone||''}</td>
+      <td class="muted">${m.university||'—'}</td>
+      <td>${m.tier}</td>
+      <td><span class="pill ${m.status}">${m.status}</span></td>
+      <td><strong>${jamboFmt(m.credits)}</strong></td>
+      <td class="muted">${m.referral_code}</td>
+      <td class="muted">${m.referred_by||'—'}</td>
+      <td>${m.referrals}</td>
+      <td class="muted">${fmtDate(m.created_at)}</td>
+      <td>
+        ${m.status!=='active'
+          ? `<button class="btn sm" onclick="activate('${m.referral_code}')">Activate</button>`
+          : `<button class="btn ghost sm" onclick="addPayment('${m.referral_code}')">+ Payment</button>`}
+      </td>
+    </tr>`).join('') || '<tr><td colspan="11" style="text-align:center;padding:30px" class="muted">No members yet.</td></tr>';
+}
+
+async function activate(code){
+  if(!confirm('Confirm '+code+' has PAID their first month? This awards their credits and any referral bonuses.'))return;
+  try{
+    const r=await jamboRpc('jambo_admin_activate',{p_passcode:PASS,p_code:code});
+    if(r.error){toast('Error: '+r.error);return;}
+    toast('Activated · +'+jamboFmt(r.credits_added)+' credits');
+    refresh();
+  }catch(e){toast('Failed: '+e.message);}
+}
+
+async function addPayment(code){
+  if(!confirm('Record another monthly payment for '+code+'? This adds their tier credits.'))return;
+  try{
+    const r=await jamboRpc('jambo_admin_add_payment',{p_passcode:PASS,p_code:code});
+    if(r.error){toast('Error: '+r.error);return;}
+    toast('+'+jamboFmt(r.credits_added)+' credits added');
+    refresh();
+  }catch(e){toast('Failed: '+e.message);}
+}
+
+function exportCsv(){
+  const head=['first_name','last_name','phone','email','university','tier','status','credits','referral_code','referred_by','referrals','created_at'];
+  const csv=[head.join(',')].concat(DATA.map(m=>head.map(k=>`"${(m[k]??'').toString().replace(/"/g,'""')}"`).join(','))).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='jambocampus-members-'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+</script>
+</body>
+</html>

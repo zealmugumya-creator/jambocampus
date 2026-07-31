@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Wallet — JamboCampus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@0,300;0,400;0,500&display=swap" rel="stylesheet">
+<style>
+:root{--forest:#0a3d1f;--leaf:#1a7a40;--lime:#6fc93f;--gold:#f5c842;--amber:#e8953a;--cream:#faf8f2;--ink:#0d1a0f;--mist:#e8f0e9;--coral:#ff6b6b;--gray:#6b7a6d;--border:rgba(10,61,31,0.1)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+h1,h2,h3,.display{font-family:'Syne',sans-serif;letter-spacing:-0.02em}
+a{color:var(--leaf)}
+nav{padding:16px 5%;display:flex;align-items:center;justify-content:space-between;background:var(--forest)}
+.nav-logo{font-family:'Syne';font-size:20px;font-weight:800;color:#fff;text-decoration:none}
+.nav-logo span{color:var(--gold)}
+.nav-back{color:rgba(255,255,255,0.7);text-decoration:none;font-size:14px}
+.wrap{max-width:900px;margin:0 auto;padding:40px 5% 80px}
+.gate{max-width:440px;margin:60px auto;background:#fff;border-radius:28px;padding:40px;border:1px solid var(--border);box-shadow:0 20px 50px rgba(10,61,31,0.08)}
+.gate h1{font-size:28px;color:var(--forest);margin-bottom:8px}
+.gate p{color:var(--gray);font-size:15px;margin-bottom:24px;line-height:1.5}
+.field{margin-bottom:16px}
+label{font-size:12px;font-weight:600;color:var(--forest);display:block;margin-bottom:6px;letter-spacing:0.04em}
+input{width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:12px;font-family:'DM Sans';font-size:15px;background:var(--cream);outline:none;text-transform:uppercase}
+input:focus{border-color:var(--leaf)}
+.btn{width:100%;padding:15px;background:var(--forest);color:var(--gold);border:none;border-radius:100px;font-family:'Syne';font-weight:800;font-size:16px;cursor:pointer;transition:all .2s}
+.btn:hover{background:var(--leaf)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.err{color:var(--coral);font-size:13px;margin-top:12px;min-height:18px}
+.hidden{display:none}
+.hello{font-size:14px;color:var(--gray);margin-bottom:4px}
+.hello-name{font-size:32px;font-weight:800;color:var(--forest);margin-bottom:24px}
+.wallet{background:linear-gradient(135deg,var(--forest),var(--leaf));border-radius:28px;padding:32px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden}
+.wallet::after{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.wallet-label{font-size:12px;opacity:.7;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.wallet-amount{font-family:'Syne';font-size:52px;font-weight:800;color:var(--gold);line-height:1}
+.wallet-sub{font-size:13px;opacity:.75;margin-top:8px}
+.badges{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);border-radius:100px;padding:6px 14px;font-size:12px;font-weight:600}
+.badge.status-active{background:var(--lime);color:var(--forest);border-color:var(--lime)}
+.badge.status-waitlist{background:var(--gold);color:var(--forest);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.card{background:#fff;border-radius:20px;padding:24px;border:1px solid var(--border)}
+.card h3{font-size:14px;color:var(--gray);font-weight:600;margin-bottom:8px;letter-spacing:.03em}
+.card .big{font-family:'Syne';font-size:36px;font-weight:800;color:var(--forest)}
+.card .small{font-size:13px;color:var(--gray);margin-top:4px}
+.ref-box{background:var(--mist);border:1px dashed var(--leaf);border-radius:16px;padding:20px;margin-bottom:24px}
+.ref-code{font-family:'Syne';font-size:24px;font-weight:800;color:var(--leaf);letter-spacing:.04em}
+.ref-link{font-family:monospace;font-size:12px;color:var(--gray);margin:8px 0 14px;word-break:break-all}
+.ref-actions{display:flex;gap:10px;flex-wrap:wrap}
+.share-btn{padding:10px 18px;border-radius:100px;border:1.5px solid var(--border);background:#fff;font-size:13px;font-weight:600;cursor:pointer;color:var(--forest);font-family:'DM Sans'}
+.share-btn.wa{background:#25D366;color:#fff;border-color:#25D366}
+.section-h{font-family:'Syne';font-size:18px;font-weight:700;color:var(--forest);margin:8px 0 14px}
+.ledger{background:#fff;border-radius:20px;border:1px solid var(--border);overflow:hidden}
+.ledger-row{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border)}
+.ledger-row:last-child{border-bottom:none}
+.ledger-reason{font-size:14px;color:var(--ink)}
+.ledger-date{font-size:12px;color:var(--gray);margin-top:2px}
+.ledger-delta{font-family:'Syne';font-weight:700;font-size:16px}
+.plus{color:var(--leaf)}.minus{color:var(--coral)}
+.empty{padding:28px 20px;text-align:center;color:var(--gray);font-size:14px}
+.note{font-size:12px;color:var(--gray);margin-top:24px;line-height:1.5;text-align:center}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}.wallet-amount{font-size:42px}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="nav-logo">Jambo<span>Campus</span></a>
+  <a href="index.html" class="nav-back">← Back to site</a>
+</nav>
+
+<!-- GATE -->
+<div class="wrap" id="gate-wrap">
+  <div class="gate">
+    <h1>Open your wallet</h1>
+    <p>Enter your referral code (we sent it when you joined) to see your travel credits, referrals and trip progress.</p>
+    <div class="field">
+      <label>Your referral code</label>
+      <input id="code-input" placeholder="e.g. AMINA1234" autocomplete="off">
+    </div>
+    <button class="btn" id="open-btn" onclick="openWallet()">View my wallet</button>
+    <div class="err" id="gate-err"></div>
+    <p style="margin-top:20px;font-size:13px">Don't have a code yet? <a href="index.html">Join JamboCampus →</a></p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="wrap hidden" id="dash-wrap">
+  <div class="hello">Welcome back,</div>
+  <div class="hello-name" id="d-name">—</div>
+
+  <div class="wallet">
+    <div class="wallet-label">Your travel credits</div>
+    <div class="wallet-amount" id="d-credits">0</div>
+    <div class="wallet-sub" id="d-credits-sub">Credits pay up to 70% of any trip</div>
+    <div class="badges">
+      <span class="badge" id="d-tier">—</span>
+      <span class="badge" id="d-status">—</span>
+      <span class="badge" id="d-uni">—</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Direct referrals</h3>
+      <div class="big" id="d-ref1">0</div>
+      <div class="small">friends who joined with your code</div>
+    </div>
+    <div class="card">
+      <h3>2nd-level referrals</h3>
+      <div class="big" id="d-ref2">0</div>
+      <div class="small">friends of your friends</div>
+    </div>
+  </div>
+
+  <div class="ref-box">
+    <div style="font-size:12px;color:var(--gray);margin-bottom:6px;letter-spacing:.05em">YOUR REFERRAL CODE</div>
+    <div class="ref-code" id="d-code">—</div>
+    <div class="ref-link" id="d-link">—</div>
+    <div class="ref-actions">
+      <button class="share-btn wa" onclick="shareWA()">💬 Share on WhatsApp</button>
+      <button class="share-btn" onclick="copyLink()">🔗 Copy link</button>
+    </div>
+  </div>
+
+  <div class="section-h">Credit history</div>
+  <div class="ledger" id="d-ledger"><div class="empty">No credits yet. Your first credits arrive when your subscription is confirmed.</div></div>
+
+  <p class="note">Credits are a travel booking tool only — they carry no cash value and cannot be withdrawn.<br>Questions? <a href="#" id="d-wa">WhatsApp us</a>.</p>
+</div>
+
+<script src="assets/jambo.js"></script>
+<script>
+function tierLabel(t){return ({starter:'Starter',explorer:'Explorer',voyager:'Voyager',elite:'Elite'})[t]||t;}
+function fmtDate(s){try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}
+
+let current=null;
+
+async function openWallet(){
+  const code=document.getElementById('code-input').value.trim().toUpperCase();
+  const err=document.getElementById('gate-err');
+  const btn=document.getElementById('open-btn');
+  err.textContent='';
+  if(code.length<4){err.textContent='Please enter your full referral code.';return;}
+  btn.disabled=true;btn.textContent='Opening…';
+  try{
+    const m=await jamboRpc('jambo_get_member',{p_code:code});
+    if(m.error){err.textContent='We could not find that code. Check for typos or WhatsApp us.';return;}
+    current=m;render(m);
+    try{localStorage.setItem('jambo_code',code);}catch(e){}
+    document.getElementById('gate-wrap').classList.add('hidden');
+    document.getElementById('dash-wrap').classList.remove('hidden');
+  }catch(e){err.textContent='Something went wrong: '+e.message;}
+  finally{btn.disabled=false;btn.textContent='View my wallet';}
+}
+
+function render(m){
+  document.getElementById('d-name').textContent=m.first_name||'Traveller';
+  document.getElementById('d-credits').textContent=jamboFmt(m.credits_balance);
+  const tier=document.getElementById('d-tier');tier.textContent=tierLabel(m.tier)+' tier';
+  const st=document.getElementById('d-status');
+  st.textContent=m.status.charAt(0).toUpperCase()+m.status.slice(1);
+  st.className='badge status-'+m.status;
+  const uni=document.getElementById('d-uni');
+  if(m.university){uni.textContent=m.university;}else{uni.style.display='none';}
+  document.getElementById('d-ref1').textContent=m.referrals_l1||0;
+  document.getElementById('d-ref2').textContent=m.referrals_l2||0;
+  document.getElementById('d-code').textContent=m.referral_code;
+  document.getElementById('d-link').textContent=jamboRefLink(m.referral_code);
+
+  const ledger=document.getElementById('d-ledger');
+  const rows=(m.ledger||[]);
+  if(!rows.length){
+    ledger.innerHTML='<div class="empty">No credits yet. Your first credits arrive when your subscription is confirmed after payment.</div>';
+  }else{
+    ledger.innerHTML=rows.map(r=>`
+      <div class="ledger-row">
+        <div><div class="ledger-reason">${r.reason}</div><div class="ledger-date">${fmtDate(r.created_at)}</div></div>
+        <div class="ledger-delta ${r.delta>=0?'plus':'minus'}">${r.delta>=0?'+':''}${jamboFmt(r.delta)}</div>
+      </div>`).join('');
+  }
+  document.getElementById('d-wa').href=jamboWaLink('Hi JamboCampus, I have a question about my wallet ('+m.referral_code+').');
+}
+
+function shareWA(){
+  const link=jamboRefLink(current.referral_code);
+  const msg="Join me on JamboCampus and explore the world from UGX 10,000/month! Use my link so we both earn bonus travel credits: "+link;
+  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank');
+}
+function copyLink(){
+  navigator.clipboard.writeText(jamboRefLink(current.referral_code)).then(()=>alert('Referral link copied!'));
+}
+
+// auto-open from ?ref= or saved code
+window.addEventListener('DOMContentLoaded',()=>{
+  const fromUrl=jamboRefFromUrl();
+  let saved='';try{saved=localStorage.getItem('jambo_code')||'';}catch(e){}
+  const code=fromUrl||saved;
+  if(code){document.getElementById('code-input').value=code;openWallet();}
+});
+</script>
+</body>
+</html>
