@@ -71,11 +71,6 @@ input:focus{border-color:var(--leaf)}
 </style>
 </head>
 <body>
-<nav>
-  <a href="index.html" class="nav-logo">Jambo<span>Campus</span></a>
-  <a href="index.html" class="nav-back">← Back to site</a>
-</nav>
-
 <!-- GATE -->
 <div class="wrap" id="gate-wrap">
   <div class="gate">
@@ -137,6 +132,7 @@ input:focus{border-color:var(--leaf)}
 </div>
 
 <script src="assets/jambo.js"></script>
+<script src="assets/shell.js"></script>
 <script>
 function tierLabel(t){return ({starter:'Starter',explorer:'Explorer',voyager:'Voyager',elite:'Elite'})[t]||t;}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}catch(e){return '';}}

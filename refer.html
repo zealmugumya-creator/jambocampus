@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Refer & Earn — JamboCampus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3d1f">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="page-head">
+  <p class="page-eyebrow reveal">Refer & earn</p>
+  <h1 class="page-title reveal">The more you share, the more you travel.</h1>
+  <p class="page-sub reveal">Your referral link is a travel ATM. Every friend who joins earns you credits — and when their friends join, you earn again. It compounds.</p>
+</div>
+
+<div class="page">
+  <section class="block">
+    <div class="credits-grid" style="align-items:center">
+      <div class="ref-visual reveal">
+        <div class="ref-row"><div class="ref-node"><div class="ref-avatar">YOU</div> You (Explorer)</div><div class="ref-reward">+15,000</div></div>
+        <div class="ref-row ref-l2"><div class="ref-node"><div class="ref-avatar" style="background:#74c69d">AK</div> Amina Kato</div><div class="ref-reward">+15,000</div></div>
+        <div class="ref-row ref-l3"><div class="ref-node"><div class="ref-avatar" style="background:#52796f;color:#fff">BM</div> Brian Mugisha</div><div class="ref-reward">+7,500</div></div>
+        <div class="ref-row ref-l3"><div class="ref-node"><div class="ref-avatar" style="background:#40916c;color:#fff">CN</div> Carol Nambogo</div><div class="ref-reward">+7,500</div></div>
+        <div style="background:#fff;border-radius:18px;padding:18px 22px;margin-top:10px;border:1px solid var(--border);display:inline-block">
+          <div style="font-size:11px;color:var(--gray)">YOUR TOTAL REFERRAL EARNINGS</div>
+          <div style="font-family:'Syne',sans-serif;font-size:32px;font-weight:800;color:var(--forest)">45,000 <span style="font-size:16px;color:var(--leaf)">credits</span></div>
+          <div style="font-size:12px;color:var(--gray)">= 30% of your next Kenya trip paid</div>
+        </div>
+      </div>
+      <div class="reveal">
+        <div class="ref-tiers">
+          <div class="ref-tier-card"><div class="ref-tier-title">👤 Direct referral</div><div class="ref-tier-reward">15,000</div><div class="ref-tier-sub">credits when your friend pays</div></div>
+          <div class="ref-tier-card"><div class="ref-tier-title">👥 2nd-level referral</div><div class="ref-tier-reward">7,500</div><div class="ref-tier-sub">credits when their friend joins</div></div>
+          <div class="ref-tier-card"><div class="ref-tier-title">🏆 Top referrer</div><div class="ref-tier-reward">Free trip</div><div class="ref-tier-sub">top 3 each month win a trip</div></div>
+          <div class="ref-tier-card"><div class="ref-tier-title">🎓 Campus ambassador</div><div class="ref-tier-reward">Free plan</div><div class="ref-tier-sub">+ commission on each signup</div></div>
+        </div>
+        <div style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
+          <a href="#" class="btn-primary" onclick="openModal(event)">Get my referral link ↗</a>
+          <a href="dashboard.html" class="btn-ghost">Check my earnings</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD -->
+  <section class="block" id="lb-section" style="display:none">
+    <p class="section-label reveal">Top referrers</p>
+    <h2 class="section-title reveal">This month's travel legends.</h2>
+    <p class="section-sub reveal" style="margin-bottom:28px">Climb the board — the top referrers each month win a free trip.</p>
+    <div class="leaderboard" id="lb-list"></div>
+  </section>
+
+  <section class="cta-band reveal">
+    <h2>Start earning credits <em>today.</em></h2>
+    <p>Join, grab your link, and share it in your class WhatsApp groups.</p>
+    <div class="cta-actions"><a href="#" class="btn-gold" onclick="openModal(event)">✈ Join & get my link</a></div>
+  </section>
+</div>
+
+<a href="https://wa.me/256782806631" class="wa-float" target="_blank">💬</a>
+
+<script src="assets/jambo.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/signup.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+  jamboReveal();
+  jamboLoadLeaderboard('#lb-list', '#lb-section');
+</script>
+</body>
+</html>

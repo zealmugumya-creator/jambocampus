@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trips — JamboCampus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3d1f">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="page-head">
+  <p class="page-eyebrow reveal">Member trips</p>
+  <h1 class="page-title reveal">Where will you go first?</h1>
+  <p class="page-sub reveal">All-inclusive group packages — flights, hotels, food and sightseeing, everything handled. Members pay up to 70% with credits. Hover a card to see what's included.</p>
+</div>
+<div class="page">
+  <div class="trips-grid" id="trips-grid" style="margin-top:8px"></div>
+
+  <section class="cta-band reveal" style="margin-top:56px">
+    <h2>Ready to book your first?</h2>
+    <p>Subscribe today, and your credits start covering your seat from month one.</p>
+    <div class="cta-actions">
+      <a href="#" class="btn-gold" onclick="openModal(event)">✈ Join & start saving</a>
+      <a href="documents.html" class="btn-ghost" style="border-color:rgba(255,255,255,0.3);color:#fff">Read the travel guide</a>
+    </div>
+  </section>
+</div>
+
+<a href="https://wa.me/256782806631" class="wa-float" target="_blank">💬</a>
+
+<script src="assets/jambo.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/signup.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+  jamboReveal();
+  jamboLoadTrips('#trips-grid');
+</script>
+</body>
+</html>

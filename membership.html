@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plans & Credits — JamboCampus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3d1f">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+<div class="page-head">
+  <p class="page-eyebrow reveal">Membership plans</p>
+  <h1 class="page-title reveal">Every income level, every dream.</h1>
+  <p class="page-sub reveal">No one is left out. Even a boda rider or market vendor can start at Starter and build toward their first international trip.</p>
+</div>
+
+<div class="page">
+  <!-- TIERS -->
+  <div class="tiers-grid block">
+    <div class="tier-card reveal">
+      <span class="tier-badge badge-green">Starter</span>
+      <div class="tier-name">Jambo Starter</div>
+      <div class="tier-price">10,000 <span>/mo</span></div>
+      <div class="tier-desc">For anyone with a dream and UGX 10k. Build credits while you save your passport funds.</div>
+      <ul class="tier-features">
+        <li><span class="feat-check">✓</span> 10,000 credits/month</li>
+        <li><span class="feat-check">✓</span> Domestic day trips</li>
+        <li><span class="feat-check">✓</span> Passport application guide</li>
+        <li><span class="feat-check">✓</span> Community WhatsApp group</li>
+        <li><span class="feat-x">✕</span> International trips</li>
+      </ul>
+      <a href="#" class="tier-cta" onclick="openModal(event,'starter')">Start for UGX 10k</a>
+    </div>
+    <div class="tier-card featured reveal">
+      <span class="tier-badge badge-gold">Most popular</span>
+      <div class="tier-name">Jambo Explorer</div>
+      <div class="tier-price">35,000 <span>/mo</span></div>
+      <div class="tier-desc">The sweet spot. East Africa is yours — Kenya, Rwanda, Tanzania await.</div>
+      <ul class="tier-features">
+        <li><span class="feat-check">✓</span> 42,000 credits/month (+20%)</li>
+        <li><span class="feat-check">✓</span> 1 East Africa trip/year included</li>
+        <li><span class="feat-check">✓</span> 20% off all hotel bookings</li>
+        <li><span class="feat-check">✓</span> Visa assistance + insurance</li>
+        <li><span class="feat-x">✕</span> Long-haul international</li>
+      </ul>
+      <a href="#" class="tier-cta featured-cta" onclick="openModal(event,'explorer')">Join Explorer</a>
+    </div>
+    <div class="tier-card reveal">
+      <span class="tier-badge badge-blue">Voyager</span>
+      <div class="tier-name">Jambo Voyager</div>
+      <div class="tier-price">75,000 <span>/mo</span></div>
+      <div class="tier-desc">Dubai, Egypt, South Africa, Turkey — the world opens up.</div>
+      <ul class="tier-features">
+        <li><span class="feat-check">✓</span> 97,500 credits/month (+30%)</li>
+        <li><span class="feat-check">✓</span> 1 international trip/year included</li>
+        <li><span class="feat-check">✓</span> Airport lounge access</li>
+        <li><span class="feat-check">✓</span> Dedicated travel coordinator</li>
+        <li><span class="feat-x">✕</span> Europe / Americas</li>
+      </ul>
+      <a href="#" class="tier-cta" onclick="openModal(event,'voyager')">Go Voyager</a>
+    </div>
+    <div class="tier-card reveal">
+      <span class="tier-badge badge-coral">Elite</span>
+      <div class="tier-name">Jambo Elite</div>
+      <div class="tier-price">180,000 <span>/mo</span></div>
+      <div class="tier-desc">Every continent. Business-class upgrades. 24/7 concierge.</div>
+      <ul class="tier-features">
+        <li><span class="feat-check">✓</span> 252,000 credits/month (+40%)</li>
+        <li><span class="feat-check">✓</span> 2 international trips/year</li>
+        <li><span class="feat-check">✓</span> Europe, Asia, Americas access</li>
+        <li><span class="feat-check">✓</span> 24/7 concierge + 1 family seat free</li>
+      </ul>
+      <a href="#" class="tier-cta" onclick="openModal(event,'elite')">Go Elite</a>
+    </div>
+  </div>
+
+  <!-- CREDITS EXPLAINER -->
+  <section class="block">
+    <p class="section-label reveal">Travel credits</p>
+    <h2 class="section-title reveal">Your money works harder here.</h2>
+    <div class="credits-grid" style="margin-top:28px">
+      <div class="timeline reveal">
+        <div class="tl-item"><div class="tl-dot"></div><div class="tl-month">MONTH 1</div><div class="tl-event">Subscribe (Explorer)</div><div class="tl-credits"><span class="c-plus">+42,000</span></div><div class="c-total">Wallet: 42,000</div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--lime)"></div><div class="tl-month">MONTH 2</div><div class="tl-event">Subscribe + refer 2 friends</div><div class="tl-credits"><span class="c-plus">+72,000</span></div><div class="c-total">Wallet: 114,000</div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--gold)"></div><div class="tl-month">MONTH 4</div><div class="tl-event">Book Kenya trip (use 70%)</div><div class="tl-credits"><span class="c-minus">−147,000</span></div><div class="c-total">Wallet: 21,000 · Trip booked!</div></div>
+        <div class="tl-item"><div class="tl-dot" style="background:var(--amber)"></div><div class="tl-month">MONTH 5</div><div class="tl-event">Trip completed + review bonus</div><div class="tl-credits"><span class="c-plus">+45,000</span></div><div class="c-total">Wallet: 66,000</div></div>
+      </div>
+      <div class="reveal">
+        <div class="credit-rule"><div class="credit-rule-icon icon-green">💰</div><div><h4>Credits build every month</h4><p>Every shilling you pay converts to credits, with a bonus multiplier on higher tiers. It feels like saving, not spending.</p></div></div>
+        <div class="credit-rule"><div class="credit-rule-icon icon-gold">🔥</div><div><h4>Up to 70% of any trip</h4><p>Credits cover up to 70% of a trip. The 30% cash keeps every trip sustainable and real.</p></div></div>
+        <div class="credit-rule"><div class="credit-rule-icon icon-blue">📅</div><div><h4>18-month life</h4><p>Credits stay valid 18 months. We warn you before they expire — because we want you to travel, not lose them.</p></div></div>
+        <div class="credit-rule"><div class="credit-rule-icon icon-red">🔒</div><div><h4>Travel-only, zero cash value</h4><p>Credits can't be cashed out. They're a travel tool only — which keeps prices low for everyone. <a href="legal.html#credits">Read the policy →</a></p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band reveal">
+    <h2>Pick your plan. <em>Start today.</em></h2>
+    <p>Founding members lock in these prices for life.</p>
+    <div class="cta-actions"><a href="#" class="btn-gold" onclick="openModal(event)">✈ Join JamboCampus</a></div>
+  </section>
+</div>
+
+<a href="https://wa.me/256782806631" class="wa-float" target="_blank">💬</a>
+
+<script src="assets/jambo.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/signup.js"></script>
+<script src="assets/shell.js"></script>
+<script>jamboReveal();</script>
+</body>
+</html>

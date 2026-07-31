@@ -11,8 +11,14 @@ A fast, static frontend (no build step) backed by Supabase (Postgres + auto REST
 
 | File | What it is |
 |------|-----------|
-| `index.html` | Landing page — live trips, live stats, working signup + referral engine |
-| `dashboard.html` | Member wallet — enter your referral code to see credits, referrals, history |
+| `index.html` | **Home** screen — hero, live stats, how-it-works, featured trips |
+| `trips.html` | **Trips** screen — full live trip catalogue |
+| `membership.html` | **Plans** screen — the 4 tiers + how credits work |
+| `refer.html` | **Refer** screen — referral engine + live leaderboard |
+| `dashboard.html` | **Wallet** screen — enter your referral code to see credits, referrals, history |
+| `assets/shell.js` | App shell — the top bar + bottom tab navigation injected on every screen |
+| `assets/signup.js` | Reusable signup modal (works on any screen) |
+| `assets/app.css` / `assets/ui.js` | Shared design system + UI helpers |
 | `admin.html` | Admin panel — passcode-gated. See members, activate paid subscribers, record payments, export CSV |
 | `documents.html` | Travel guide — passport, visas by country, health, checklist, hotels, sightseeing |
 | `legal.html` | Terms of Service, Credits Policy, Cancellation & Refunds, Privacy Policy |
