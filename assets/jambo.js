@@ -6,7 +6,7 @@
 
 const JAMBO = {
   // ⬇️  CHANGE THIS to your real WhatsApp number (international format, no +, no spaces)
-  WHATSAPP_NUMBER: "256700000000",
+  WHATSAPP_NUMBER: "256782806631",
 
   // Public site URL (used to build shareable referral links). Update after you deploy.
   SITE_URL: "https://jambocampus.pages.dev",
