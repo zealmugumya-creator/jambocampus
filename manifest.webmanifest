@@ -1,0 +1,23 @@
+{
+  "name": "JamboCampus — Travel the World, Pay Monthly",
+  "short_name": "JamboCampus",
+  "description": "Uganda's subscription travel company for students. Subscribe monthly, earn travel credits, explore the world in groups.",
+  "start_url": "/index.html?src=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0a3d1f",
+  "theme_color": "#0a3d1f",
+  "orientation": "portrait-primary",
+  "lang": "en",
+  "categories": ["travel", "lifestyle", "education"],
+  "icons": [
+    { "src": "assets/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "My Wallet", "short_name": "Wallet", "url": "/dashboard.html", "icons": [{ "src": "assets/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Browse Trips", "short_name": "Trips", "url": "/index.html#trips" },
+    { "name": "Travel Guide", "short_name": "Guide", "url": "/documents.html" }
+  ]
+}

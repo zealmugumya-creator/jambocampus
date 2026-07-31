@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>JamboCampus — Travel the World, Pay Monthly</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3d1f">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="JamboCampus">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <style>
@@ -39,6 +45,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:900;padding:18px 5%;display:flex
 .nav-links{display:flex;align-items:center;gap:32px}
 .nav-links a{text-decoration:none;color:var(--gray);font-size:14px;font-weight:500;transition:color 0.2s}
 .nav-links a:hover{color:var(--forest)}
+.nav-install{border:1.5px solid var(--leaf);color:var(--leaf)!important;padding:8px 16px;border-radius:100px;font-weight:600!important;font-size:13px!important}
+.nav-install:hover{background:var(--leaf);color:#fff!important}
 .nav-cta{background:var(--forest);color:var(--gold)!important;padding:10px 22px;border-radius:100px;font-weight:600!important;font-size:13px!important;transition:all 0.2s!important}
 .nav-cta:hover{background:var(--leaf)!important;transform:translateY(-1px)}
 .nav-mobile-toggle{display:none;background:none;border:none;cursor:pointer;padding:4px}
@@ -198,6 +206,16 @@ section{padding:100px 5%}
 .ref-tier-title{font-family:'Syne',sans-serif;font-weight:700;font-size:15px;color:var(--forest);margin-bottom:4px}
 .ref-tier-reward{font-size:24px;font-weight:800;color:var(--leaf);font-family:'Syne',sans-serif}
 .ref-tier-sub{font-size:12px;color:var(--gray);margin-top:4px}
+
+/* ── LEADERBOARD ── */
+.leaderboard{margin-top:44px;display:flex;flex-direction:column;gap:10px;max-width:660px}
+.lb-row{display:flex;align-items:center;gap:16px;background:white;border:1px solid var(--border);border-radius:16px;padding:16px 20px;transition:transform .2s}
+.lb-row:hover{transform:translateX(4px)}
+.lb-row.top1{border-color:var(--gold);background:rgba(245,200,66,0.06)}
+.lb-rank{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;width:40px;text-align:center}
+.lb-name{flex:1;font-weight:600;color:var(--forest)}
+.lb-uni{font-size:12px;color:var(--gray);font-weight:400}
+.lb-refs{font-family:'Syne',sans-serif;font-weight:700;color:var(--leaf);font-size:15px}
 
 /* ── TRIPS SHOWCASE ── */
 .trips-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:48px}
@@ -384,6 +402,7 @@ footer{background:var(--ink);padding:60px 5% 30px;color:rgba(255,255,255,0.5)}
     <a href="#referral">Refer & earn</a>
     <a href="documents.html">Travel guide</a>
     <a href="dashboard.html">My wallet</a>
+    <a href="#" class="nav-install" data-install style="display:none" onclick="event.preventDefault();jamboInstall()">&#8681; Install app</a>
     <a href="#" class="nav-cta" onclick="openModal(event)">Join now</a>
   </div>
   <button class="nav-mobile-toggle" onclick="toggleMobileNav()">
@@ -741,6 +760,14 @@ footer{background:var(--ink);padding:60px 5% 30px;color:rgba(255,255,255,0.5)}
   </div>
 </section>
 
+<!-- LEADERBOARD -->
+<section id="leaderboard" style="display:none">
+  <p class="section-label reveal">Top referrers</p>
+  <h2 class="section-title reveal reveal-delay-1">This month's<br>travel legends.</h2>
+  <p class="section-sub reveal reveal-delay-2">The more friends you bring, the higher you climb — and the top referrers each month win a free trip.</p>
+  <div class="leaderboard" id="leaderboard-list"></div>
+</section>
+
 <!-- TRIPS -->
 <section id="trips">
   <p class="section-label reveal">Featured trips</p>
@@ -1023,19 +1050,18 @@ footer{background:var(--ink);padding:60px 5% 30px;color:rgba(255,255,255,0.5)}
     </div>
     <div class="footer-col">
       <h4>Support</h4>
-      <a href="#">Help centre</a>
-      <a href="#">Passport guide</a>
-      <a href="#">Visa help</a>
-      <a href="#">Contact us</a>
-      <a href="https://wa.me/256700000000">WhatsApp</a>
+      <a href="documents.html">Travel guide</a>
+      <a href="documents.html#passport">Passport guide</a>
+      <a href="documents.html#visas">Visa help</a>
+      <a href="dashboard.html">My wallet</a>
+      <a href="https://wa.me/256700000000">WhatsApp us</a>
     </div>
     <div class="footer-col">
       <h4>Legal</h4>
-      <a href="#">Terms of service</a>
-      <a href="#">Privacy policy</a>
-      <a href="#">Credits policy</a>
-      <a href="#">Cancellation policy</a>
-      <a href="#">Cookie policy</a>
+      <a href="legal.html#terms">Terms of service</a>
+      <a href="legal.html#privacy">Privacy policy</a>
+      <a href="legal.html#credits">Credits policy</a>
+      <a href="legal.html#cancellation">Cancellation policy</a>
     </div>
   </div>
   <div class="footer-bottom">
@@ -1109,7 +1135,7 @@ footer{background:var(--ink);padding:60px 5% 30px;color:rgba(255,255,255,0.5)}
       </div>
       <div class="referral-hint" id="ref-hint">&#127881; Great! You and your referrer both get bonus credits on your first payment.</div>
       <button class="modal-cta" onclick="submitForm()">Start my subscription &#8594;</button>
-      <p class="modal-terms">By joining you agree to our <a href="#">Terms of Service</a> and <a href="#">Credits Policy</a>. Minimum 3-month commitment. Cancel after with 30 days notice.</p>
+      <p class="modal-terms">By joining you agree to our <a href="legal.html#terms" target="_blank">Terms of Service</a> and <a href="legal.html#credits" target="_blank">Credits Policy</a>. Minimum 3-month commitment. Cancel after with 30 days notice.</p>
     </div>
     <div class="success-screen" id="modal-success-screen">
       <div class="success-icon">&#127881;</div>
@@ -1318,8 +1344,24 @@ function prefillReferral() {
   }
 }
 
+async function loadLeaderboard() {
+  try {
+    const rows = await jamboRpc('jambo_leaderboard', {});
+    if (!rows || !rows.length) return;
+    const medals = ['🥇','🥈','🥉'];
+    document.getElementById('leaderboard-list').innerHTML = rows.map((r,i) => `
+      <div class="lb-row ${i===0?'top1':''}">
+        <div class="lb-rank">${medals[i] || ('#'+(i+1))}</div>
+        <div class="lb-name">${r.name}${r.university ? ' <span class="lb-uni">· '+r.university+'</span>' : ''}</div>
+        <div class="lb-refs">${r.referrals} referral${r.referrals===1?'':'s'}</div>
+      </div>`).join('');
+    document.getElementById('leaderboard').style.display = '';
+  } catch (e) {}
+}
+
 loadTrips();
 loadStats();
+loadLeaderboard();
 prefillReferral();
 
 // ── MOBILE NAV ──

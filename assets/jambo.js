@@ -77,3 +77,40 @@ function jamboRefFromUrl() {
 }
 
 document.addEventListener("DOMContentLoaded", jamboApplyWhatsappLinks);
+
+/* ---------- PWA: service worker + install prompt ---------- */
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+
+let jamboDeferredPrompt = null;
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  jamboDeferredPrompt = e;
+  document.querySelectorAll("[data-install]").forEach((b) => (b.style.display = ""));
+});
+
+window.addEventListener("appinstalled", () => {
+  jamboDeferredPrompt = null;
+  document.querySelectorAll("[data-install]").forEach((b) => (b.style.display = "none"));
+});
+
+async function jamboInstall() {
+  if (jamboDeferredPrompt) {
+    jamboDeferredPrompt.prompt();
+    await jamboDeferredPrompt.userChoice;
+    jamboDeferredPrompt = null;
+    return;
+  }
+  // iOS Safari / browsers without the prompt: guide the user
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(
+    isIos
+      ? "To install JamboCampus: tap the Share button, then “Add to Home Screen”."
+      : "To install: open your browser menu (⋮) and tap “Install app” or “Add to Home screen”."
+  );
+}
