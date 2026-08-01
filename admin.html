@@ -278,6 +278,11 @@ function tripFormHtml(t){
      <div><label>Artwork theme (used when no photo)</label><select id="tf-theme">
        ${['savanna','hills','beach','city','pyramids','domes','mountain','river'].map(x=>`<option value="${x}" ${t.theme===x?'selected':''}>${x}</option>`).join('')}</select></div>
      <div><label>Photo URL (optional — overrides artwork)</label><input id="tf-image" value="${v(t.image_url)}" placeholder="https://…"></div>
+     <div class="full"><label>…or upload a photo (max 5MB)</label>
+       <input type="file" accept="image/*" id="tf-file" onchange="uploadTripImage(this)">
+       <span id="tf-upstatus" class="muted" style="font-size:12px;margin-left:8px"></span>
+       <div><img id="tf-preview" ${t.image_url?`src="${v(t.image_url)}"`:''} style="max-width:200px;border-radius:10px;margin-top:8px;${t.image_url?'':'display:none'}"></div>
+     </div>
      <div class="full"><label>CSS gradient (fallback, optional)</label><input id="tf-gradient" value="${v(t.gradient)}" placeholder="linear-gradient(135deg,#0a3d1f,#1a7a40)"></div>
      <div class="full"><label>Highlights (one per line)</label><textarea id="tf-highlights">${hl}</textarea></div>
      <div><label>Sort order</label><input id="tf-sort" type="number" value="${v(t.sort)||0}"></div>
@@ -312,6 +317,24 @@ async function saveTrip(){
     if(r.error){toast('Error: '+r.error);return;}
     toast('Trip saved');document.getElementById('trip-form').classList.add('hidden');refresh();
   }catch(e){toast('Failed: '+e.message);}
+}
+
+async function uploadTripImage(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const st=document.getElementById('tf-upstatus'); st.textContent='Uploading…';
+  try{
+    const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(f);});
+    const resp=await fetch(JAMBO.SUPABASE_URL+'/functions/v1/jambo-upload',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',apikey:JAMBO.SUPABASE_KEY,Authorization:'Bearer '+JAMBO.SUPABASE_KEY},
+      body:JSON.stringify({passcode:PASS,filename:(document.getElementById('tf-slug').value||'trip'),contentType:f.type,data:b64})
+    });
+    const j=await resp.json();
+    if(j.error){st.textContent='Failed: '+j.error;return;}
+    document.getElementById('tf-image').value=j.url;
+    const pv=document.getElementById('tf-preview'); pv.src=j.url; pv.style.display='';
+    st.textContent='Uploaded ✓ (remember to Save trip)';
+  }catch(e){st.textContent='Failed: '+e.message;}
 }
 
 /* ===== BOOKINGS ===== */

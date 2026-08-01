@@ -31,6 +31,25 @@ function jamboPrice(v) {
   return 'UGX ' + (v >= 1000000 ? (v/1000000).toFixed(v % 1000000 ? 1 : 0) + 'M' : Math.round(v/1000) + 'K');
 }
 
+function jamboDaysTo(dateStr) {
+  if (!dateStr) return null;
+  return Math.ceil((new Date(dateStr + 'T00:00:00') - Date.now()) / 86400000);
+}
+
+// Returns an urgency badge {label, cls} or null (scarcity first, then imminence)
+function jamboUrgency(t) {
+  const total = t.seats_total || 0, left = t.seats_left;
+  if (left === 0) return { label: 'Sold out', cls: 'u-out' };
+  if (left != null && total && left <= Math.max(4, Math.round(total * 0.25))) {
+    return { label: '🔥 Only ' + left + ' left', cls: 'u-hot' };
+  }
+  const d = jamboDaysTo(t.start_date);
+  if (d != null && d >= 0 && d <= 45) {
+    return { label: '⏳ ' + d + ' day' + (d === 1 ? '' : 's') + ' to go', cls: 'u-soon' };
+  }
+  return null;
+}
+
 function jamboTripCardHTML(t) {
   const hl = Array.isArray(t.highlights) ? t.highlights : [];
   const price = jamboPrice(t.price_ugx);
@@ -39,10 +58,12 @@ function jamboTripCardHTML(t) {
     ? `<img src="${t.image_url}" alt="${t.name}" style="width:100%;height:100%;object-fit:cover">`
     : (typeof jamboTripArt === 'function' ? jamboTripArt(t.theme)
        : `<div style="width:100%;height:100%;background:${t.gradient || 'linear-gradient(135deg,#0a3d1f,#1a7a40)'}"></div>`);
+  const urg = jamboUrgency(t);
   return `
     <div class="trip-card reveal" onclick="location.href='${href}'">
       <div class="trip-thumb">
         <div class="trip-thumb-bg">${art}</div>
+        ${urg ? `<div class="trip-urgency ${urg.cls}">${urg.label}</div>` : ''}
       </div>
       <div class="trip-info">
         <span class="trip-tag">${TIER_LABEL[t.tier_required] || 'Explorer tier'}</span>
