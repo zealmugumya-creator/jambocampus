@@ -100,6 +100,7 @@ tr:last-child td{border-bottom:none}
     <button class="vtab" id="vt-trips" onclick="showView('trips')">Trips</button>
     <button class="vtab" id="vt-bookings" onclick="showView('bookings')">Bookings</button>
     <button class="vtab" id="vt-analytics" onclick="showView('analytics')">Analytics</button>
+    <button class="vtab" id="vt-reminders" onclick="showView('reminders')">Reminders</button>
   </div>
 
   <!-- MEMBERS VIEW -->
@@ -152,6 +153,19 @@ tr:last-child td{border-bottom:none}
   <div id="view-analytics" class="hidden">
     <div id="analytics-body"></div>
   </div>
+
+  <!-- REMINDERS VIEW -->
+  <div id="view-reminders" class="hidden">
+    <div class="bar"><strong style="font-family:'Syne';color:var(--forest)">Departing soon (confirmed trips)</strong>
+      <button class="btn ghost sm" onclick="refresh()">↻ Refresh</button></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Departs</th><th>Member</th><th>Phone</th><th>Trip</th><th>Send reminder</th></tr></thead>
+        <tbody id="reminders-body"></tbody>
+      </table>
+    </div>
+    <div class="muted" style="font-size:12px;margin-top:10px">Tap “WhatsApp” to message the member a reminder from your phone. Automatic email reminders run daily once a Resend key is added.</div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -161,7 +175,7 @@ tr:last-child td{border-bottom:none}
 let PASS=null, DATA=[], TRIPS=[], BOOKINGS=[];
 
 function showView(v){
-  ['members','trips','bookings','analytics'].forEach(x=>{
+  ['members','trips','bookings','analytics','reminders'].forEach(x=>{
     document.getElementById('view-'+x).classList.toggle('hidden', x!==v);
     document.getElementById('vt-'+x).classList.toggle('active', x===v);
   });
@@ -202,6 +216,27 @@ function fill(res){
   renderTrips();
   renderBookings();
   renderAnalytics();
+  renderReminders();
+}
+
+function renderReminders(){
+  const daysTo=(d)=> d ? Math.ceil((new Date(d+'T00:00:00')-Date.now())/86400000) : null;
+  const rows=(BOOKINGS||[])
+    .filter(b=>b.status==='confirmed' && b.start_date)
+    .map(b=>({...b, dd:daysTo(b.start_date)}))
+    .filter(b=>b.dd!=null && b.dd>=0)
+    .sort((a,b)=>a.dd-b.dd);
+  document.getElementById('reminders-body').innerHTML=rows.map(b=>{
+    const phone=(b.phone||'').replace(/\D/g,'');
+    const msg=encodeURIComponent(`Hi ${b.member}! Just a reminder — your JamboCampus trip "${b.trip}" departs in ${b.dd} day${b.dd===1?'':'s'}. Make sure your passport, visa and packing are ready. Reply here with any questions. ✈️`);
+    return `<tr>
+      <td><strong>${b.dd}d</strong><div class="muted">${new Date(b.start_date).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</div></td>
+      <td>${b.member}</td>
+      <td class="muted">${b.phone||''}</td>
+      <td>${b.trip_flag?b.trip_flag+' ':''}${b.trip}</td>
+      <td>${phone?`<a class="btn sm" style="background:#25D366;color:#fff;text-decoration:none" href="https://wa.me/${phone}?text=${msg}" target="_blank">💬 WhatsApp</a>`:'<span class="muted">no phone</span>'}</td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="5" class="muted" style="text-align:center;padding:24px">No confirmed trips departing soon.</td></tr>';
 }
 
 const TIER_PRICE={starter:10000,explorer:35000,voyager:75000,elite:180000};
