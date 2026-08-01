@@ -47,6 +47,18 @@ tr:last-child td{border-bottom:none}
 .pill.pending{background:rgba(96,165,250,.15);color:#2563eb}
 .pill.cancelled{background:rgba(255,107,107,.15);color:var(--coral)}
 .muted{color:var(--gray)}
+.vtabs{display:flex;gap:8px;margin-bottom:16px}
+.vtab{padding:9px 18px;border-radius:100px;border:1.5px solid var(--border);background:#fff;font-family:'Syne';font-weight:700;font-size:13px;color:var(--gray);cursor:pointer}
+.vtab.active{background:var(--forest);color:var(--gold);border-color:var(--forest)}
+.tripform{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin-top:16px}
+.tripform h3{font-family:'Syne';font-size:16px;color:var(--forest);margin-bottom:14px}
+.tripform .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tripform label{font-size:11px;font-weight:600;color:var(--forest);display:block;margin-bottom:4px}
+.tripform input,.tripform select,.tripform textarea{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-family:'DM Sans';font-size:13px;background:var(--cream);margin-bottom:10px}
+.tripform textarea{min-height:80px;resize:vertical}
+.tripform .full{grid-column:1 / -1}
+.tripform .row-inline{display:flex;gap:16px;align-items:center;margin-bottom:10px}
+.tripform .row-inline label{display:inline;margin:0}
 .toast{position:fixed;bottom:24px;right:24px;background:var(--forest);color:#fff;padding:14px 20px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);transition:all .3s;z-index:50}
 .toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}table{font-size:12px}th,td{padding:9px 8px}}
@@ -70,19 +82,56 @@ tr:last-child td{border-bottom:none}
 
 <div id="panel" class="wrap hidden">
   <div class="stats" id="stats"></div>
-  <div class="bar">
-    <input id="search" placeholder="Search name, phone, code, university…" oninput="renderTable()">
-    <button class="btn ghost sm" onclick="refresh()">↻ Refresh</button>
-    <button class="btn ghost sm" onclick="exportCsv()">⬇ Export CSV</button>
+  <div class="vtabs">
+    <button class="vtab active" id="vt-members" onclick="showView('members')">Members</button>
+    <button class="vtab" id="vt-trips" onclick="showView('trips')">Trips</button>
+    <button class="vtab" id="vt-bookings" onclick="showView('bookings')">Bookings</button>
   </div>
-  <div style="overflow-x:auto">
-    <table>
-      <thead><tr>
-        <th>Member</th><th>Phone</th><th>Uni</th><th>Tier</th><th>Status</th>
-        <th>Credits</th><th>Code</th><th>Ref by</th><th>Refs</th><th>Joined</th><th>Actions</th>
-      </tr></thead>
-      <tbody id="tbody"></tbody>
-    </table>
+
+  <!-- MEMBERS VIEW -->
+  <div id="view-members">
+    <div class="bar">
+      <input id="search" placeholder="Search name, phone, code, university…" oninput="renderTable()">
+      <button class="btn ghost sm" onclick="refresh()">↻ Refresh</button>
+      <button class="btn ghost sm" onclick="exportCsv()">⬇ Export CSV</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr>
+          <th>Member</th><th>Phone</th><th>Uni</th><th>Tier</th><th>Status</th>
+          <th>Credits</th><th>Code</th><th>Ref by</th><th>Refs</th><th>Joined</th><th>Actions</th>
+        </tr></thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TRIPS VIEW -->
+  <div id="view-trips" class="hidden">
+    <div class="bar">
+      <strong style="font-family:'Syne';color:var(--forest)">Trips</strong>
+      <button class="btn sm" onclick="newTrip()">+ Add trip</button>
+      <button class="btn ghost sm" onclick="refresh()">↻ Refresh</button>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Trip</th><th>Tier</th><th>Price</th><th>Seats</th><th>Dates</th><th>Live</th><th></th></tr></thead>
+        <tbody id="trips-body"></tbody>
+      </table>
+    </div>
+    <div id="trip-form" class="tripform hidden"></div>
+  </div>
+
+  <!-- BOOKINGS VIEW -->
+  <div id="view-bookings" class="hidden">
+    <div class="bar"><strong style="font-family:'Syne';color:var(--forest)">Booking requests</strong>
+      <button class="btn ghost sm" onclick="refresh()">↻ Refresh</button></div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Member</th><th>Phone</th><th>Trip</th><th>Status</th><th>When</th><th>Actions</th></tr></thead>
+        <tbody id="bookings-body"></tbody>
+      </table>
+    </div>
   </div>
 </div>
 
@@ -90,7 +139,14 @@ tr:last-child td{border-bottom:none}
 
 <script src="assets/jambo.js"></script>
 <script>
-let PASS=null, DATA=[];
+let PASS=null, DATA=[], TRIPS=[], BOOKINGS=[];
+
+function showView(v){
+  ['members','trips','bookings'].forEach(x=>{
+    document.getElementById('view-'+x).classList.toggle('hidden', x!==v);
+    document.getElementById('vt-'+x).classList.toggle('active', x===v);
+  });
+}
 
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);}
 function fmtDate(s){try{return new Date(s).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});}catch(e){return '';}}
@@ -121,7 +177,11 @@ function fill(res){
     ['Trips live',s.trips||0],['Universities',s.universities||0]
   ].map(([l,n])=>`<div class="stat"><div class="n">${jamboFmt(n)}</div><div class="l">${l}</div></div>`).join('');
   DATA=res.members||[];
+  TRIPS=res.trips||[];
+  BOOKINGS=res.bookings||[];
   renderTable();
+  renderTrips();
+  renderBookings();
 }
 
 function renderTable(){
@@ -174,6 +234,103 @@ function exportCsv(){
   a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
   a.download='jambocampus-members-'+new Date().toISOString().slice(0,10)+'.csv';
   a.click();
+}
+
+/* ===== TRIPS ===== */
+function money(v){return v>=1000000?'UGX '+(v/1000000).toFixed(v%1000000?1:0)+'M':'UGX '+Math.round(v/1000)+'K';}
+function renderTrips(){
+  document.getElementById('trips-body').innerHTML=TRIPS.map(t=>`
+    <tr>
+      <td><strong>${t.emoji||''} ${t.name}</strong><div class="muted">${t.slug}</div></td>
+      <td>${t.tier_required}</td>
+      <td>${money(t.price_ugx)}</td>
+      <td>${t.seats_left}/${t.seats_total}</td>
+      <td class="muted">${t.duration||'—'}</td>
+      <td><span class="pill ${t.active?'active':'cancelled'}">${t.active?'live':'off'}</span></td>
+      <td style="white-space:nowrap">
+        <button class="btn ghost sm" onclick='editTrip(${JSON.stringify(t.slug)})'>Edit</button>
+      </td>
+    </tr>`).join('')||'<tr><td colspan="7" class="muted" style="text-align:center;padding:24px">No trips.</td></tr>';
+}
+function tripFormHtml(t){
+  t=t||{highlights:[],tier_required:'explorer',seats_total:20,seats_left:20,active:true};
+  const hl=Array.isArray(t.highlights)?t.highlights.join('\n'):'';
+  const v=(x)=>x==null?'':String(x).replace(/"/g,'&quot;');
+  const sel=(tier)=>t.tier_required===tier?'selected':'';
+  return `<h3>${t.slug?'Edit trip':'Add a new trip'}</h3>
+   <div class="grid">
+     <div><label>Slug (unique, e.g. nairobi-safari)</label><input id="tf-slug" value="${v(t.slug)}" ${t.slug?'readonly':''}></div>
+     <div><label>Name</label><input id="tf-name" value="${v(t.name)}"></div>
+     <div><label>Destination</label><input id="tf-destination" value="${v(t.destination)}"></div>
+     <div><label>Country</label><input id="tf-country" value="${v(t.country)}"></div>
+     <div><label>Flag emoji</label><input id="tf-flag" value="${v(t.flag)}" placeholder="🇰🇪"></div>
+     <div><label>Icon emoji</label><input id="tf-emoji" value="${v(t.emoji)}" placeholder="🦁"></div>
+     <div><label>Tier required</label><select id="tf-tier">
+       <option value="starter" ${sel('starter')}>Starter</option><option value="explorer" ${sel('explorer')}>Explorer</option>
+       <option value="voyager" ${sel('voyager')}>Voyager</option><option value="elite" ${sel('elite')}>Elite</option></select></div>
+     <div><label>Duration (e.g. 4 nights)</label><input id="tf-duration" value="${v(t.duration)}"></div>
+     <div><label>Price (UGX)</label><input id="tf-price" type="number" value="${v(t.price_ugx)}"></div>
+     <div><label>Deposit (UGX)</label><input id="tf-deposit" type="number" value="${v(t.deposit_ugx)}"></div>
+     <div><label>Seats total</label><input id="tf-seatst" type="number" value="${v(t.seats_total)}"></div>
+     <div><label>Seats left</label><input id="tf-seatsl" type="number" value="${v(t.seats_left)}"></div>
+     <div><label>Start date</label><input id="tf-start" type="date" value="${v(t.start_date)}"></div>
+     <div><label>End date</label><input id="tf-end" type="date" value="${v(t.end_date)}"></div>
+     <div class="full"><label>CSS gradient (optional)</label><input id="tf-gradient" value="${v(t.gradient)}" placeholder="linear-gradient(135deg,#0a3d1f,#1a7a40)"></div>
+     <div class="full"><label>Highlights (one per line)</label><textarea id="tf-highlights">${hl}</textarea></div>
+     <div><label>Sort order</label><input id="tf-sort" type="number" value="${v(t.sort)||0}"></div>
+   </div>
+   <div class="row-inline">
+     <label><input type="checkbox" id="tf-featured" ${t.featured?'checked':''}> Featured</label>
+     <label><input type="checkbox" id="tf-active" ${t.active!==false?'checked':''}> Live (visible on site)</label>
+   </div>
+   <button class="btn" onclick="saveTrip()">Save trip</button>
+   <button class="btn ghost sm" onclick="document.getElementById('trip-form').classList.add('hidden')">Cancel</button>`;
+}
+function newTrip(){const f=document.getElementById('trip-form');f.innerHTML=tripFormHtml(null);f.classList.remove('hidden');f.scrollIntoView({behavior:'smooth'});}
+function editTrip(slug){const t=TRIPS.find(x=>x.slug===slug);const f=document.getElementById('trip-form');f.innerHTML=tripFormHtml(t);f.classList.remove('hidden');f.scrollIntoView({behavior:'smooth'});}
+async function saveTrip(){
+  const g=id=>document.getElementById(id);
+  const trip={
+    slug:g('tf-slug').value.trim(), name:g('tf-name').value.trim(),
+    destination:g('tf-destination').value.trim(), country:g('tf-country').value.trim(),
+    flag:g('tf-flag').value.trim(), emoji:g('tf-emoji').value.trim(),
+    tier_required:g('tf-tier').value, duration:g('tf-duration').value.trim(),
+    price_ugx:parseInt(g('tf-price').value)||0, deposit_ugx:g('tf-deposit').value?parseInt(g('tf-deposit').value):null,
+    seats_total:parseInt(g('tf-seatst').value)||20, seats_left:parseInt(g('tf-seatsl').value)||0,
+    start_date:g('tf-start').value||null, end_date:g('tf-end').value||null,
+    gradient:g('tf-gradient').value.trim(),
+    highlights:g('tf-highlights').value.split('\n').map(s=>s.trim()).filter(Boolean),
+    sort:parseInt(g('tf-sort').value)||0, featured:g('tf-featured').checked, active:g('tf-active').checked
+  };
+  if(!trip.slug||!trip.name){toast('Slug and name are required');return;}
+  try{
+    const r=await jamboRpc('jambo_admin_save_trip',{p_passcode:PASS,p_trip:trip});
+    if(r.error){toast('Error: '+r.error);return;}
+    toast('Trip saved');document.getElementById('trip-form').classList.add('hidden');refresh();
+  }catch(e){toast('Failed: '+e.message);}
+}
+
+/* ===== BOOKINGS ===== */
+function renderBookings(){
+  document.getElementById('bookings-body').innerHTML=BOOKINGS.map(b=>`
+    <tr>
+      <td><strong>${b.member||''}</strong><div class="muted">${b.code||''}</div></td>
+      <td>${b.phone||''}</td>
+      <td>${b.trip||''}</td>
+      <td><span class="pill ${b.status}">${b.status}</span></td>
+      <td class="muted">${fmtDate(b.created_at)}</td>
+      <td style="white-space:nowrap">
+        ${b.status!=='confirmed'?`<button class="btn sm" onclick="setBooking(${b.id},'confirmed')">Confirm</button> `:''}
+        ${b.status!=='cancelled'?`<button class="btn ghost sm" onclick="setBooking(${b.id},'cancelled')">Cancel</button>`:''}
+      </td>
+    </tr>`).join('')||'<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">No booking requests yet.</td></tr>';
+}
+async function setBooking(id,status){
+  try{
+    const r=await jamboRpc('jambo_admin_set_booking',{p_passcode:PASS,p_id:id,p_status:status});
+    if(r.error){toast('Error: '+r.error);return;}
+    toast('Booking '+status);refresh();
+  }catch(e){toast('Failed: '+e.message);}
 }
 </script>
 </body>

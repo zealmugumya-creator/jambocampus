@@ -125,7 +125,10 @@ input:focus{border-color:var(--leaf)}
     </div>
   </div>
 
-  <div class="section-h">Credit history</div>
+  <div class="section-h">My trips</div>
+  <div id="d-trips"><div class="empty">No trips yet. <a href="trips.html">Browse trips →</a></div></div>
+
+  <div class="section-h" style="margin-top:26px">Credit history</div>
   <div class="ledger" id="d-ledger"><div class="empty">No credits yet. Your first credits arrive when your subscription is confirmed.</div></div>
 
   <div style="text-align:center;margin-top:24px">
@@ -184,6 +187,18 @@ function render(m){
         <div><div class="ledger-reason">${r.reason}</div><div class="ledger-date">${fmtDate(r.created_at)}</div></div>
         <div class="ledger-delta ${r.delta>=0?'plus':'minus'}">${r.delta>=0?'+':''}${jamboFmt(r.delta)}</div>
       </div>`).join('');
+  }
+  const tripsBox=document.getElementById('d-trips');
+  const trips=(m.bookings||[]);
+  if(!trips.length){
+    tripsBox.innerHTML='<div class="empty">No trips yet. <a href="trips.html">Browse trips →</a></div>';
+  }else{
+    tripsBox.innerHTML='<div class="ledger">'+trips.map(t=>`
+      <div class="ledger-row">
+        <div><div class="ledger-reason">${t.flag?t.flag+' ':''}${t.name}</div>
+        <div class="ledger-date">${t.status.charAt(0).toUpperCase()+t.status.slice(1)} · ${fmtDate(t.booked_at)}</div></div>
+        <a href="trip.html?slug=${t.slug}" style="color:var(--leaf);text-decoration:none;font-weight:700;font-size:13px">View →</a>
+      </div>`).join('')+'</div>';
   }
   document.getElementById('d-wa').href=jamboWaLink('Hi JamboCampus, I have a question about my wallet ('+m.referral_code+').');
 }

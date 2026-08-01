@@ -51,13 +51,20 @@
 <script>
 let TRIP = null;
 
-function bookTrip() {
+async function bookTrip() {
   const code = jamboGetCode();
-  if (code && TRIP) {
+  if (!code || !TRIP) { openModal(); return; }
+  const btn = document.querySelector('.td-book .btn-primary');
+  const old = btn.innerHTML; btn.disabled = true; btn.innerHTML = 'Reserving…';
+  try {
+    const r = await jamboRpc('jambo_book_trip', { p_code: code, p_slug: TRIP.slug });
     const msg = "Hi JamboCampus! I'd like to book the " + TRIP.name + " trip (" + jamboPrice(TRIP.price_ugx) + "). My member code is " + code + ".";
-    window.open(jamboWaLink(msg), "_blank");
-  } else {
-    openModal();
+    if (r.error === 'not_a_member') { openModal(); return; }
+    btn.innerHTML = (r.status === 'already_requested') ? '✓ Already in your trips' : '✓ Added to My Trips';
+    setTimeout(() => window.open(jamboWaLink(msg), '_blank'), 400);
+  } catch (e) {
+    alert('Could not reserve: ' + e.message);
+    btn.disabled = false; btn.innerHTML = old;
   }
 }
 
