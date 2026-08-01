@@ -74,6 +74,17 @@ async function jamboCurrentMember() {
   } catch (e) { return null; }
 }
 
+/* Fire-and-forget email notification (dormant until RESEND_API_KEY is set) */
+async function jamboNotify(payload) {
+  try {
+    await fetch(`${JAMBO.SUPABASE_URL}/functions/v1/jambo-notify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", apikey: JAMBO.SUPABASE_KEY, Authorization: `Bearer ${JAMBO.SUPABASE_KEY}` },
+      body: JSON.stringify(payload || {}),
+    });
+  } catch (e) {}
+}
+
 // Rewrite every wa.me/256700000000 placeholder link on the page to the configured number
 function jamboApplyWhatsappLinks() {
   document.querySelectorAll('a[href*="wa.me/256700000000"]').forEach((a) => {

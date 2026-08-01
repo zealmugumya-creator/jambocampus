@@ -13,8 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css">
 <style>
-.td-hero{border-radius:26px;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;color:#fff;position:relative;overflow:hidden}
-.td-hero .emoji{position:absolute;top:16px;right:24px;font-size:110px;opacity:.9}
+.td-hero{border-radius:26px;min-height:300px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;color:#fff;position:relative;overflow:hidden;background:#0a3d1f}
+.td-art{position:absolute;inset:0}
+.td-art img,.td-art svg{width:100%;height:100%;object-fit:cover;display:block}
+.td-scrim{position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.6))}
+.td-hero-body{position:relative;z-index:1}
 .td-tag{display:inline-block;background:var(--gold);color:var(--forest);font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;text-transform:uppercase;width:fit-content;margin-bottom:10px}
 .td-hero h1{font-family:'Syne',sans-serif;font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.05}
 .td-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
@@ -45,6 +48,7 @@
 <a href="https://wa.me/256782806631" class="wa-float" target="_blank">💬</a>
 
 <script src="assets/jambo.js"></script>
+<script src="assets/trip-art.js"></script>
 <script src="assets/ui.js"></script>
 <script src="assets/signup.js"></script>
 <script src="assets/shell.js"></script>
@@ -89,16 +93,22 @@ async function loadTrip() {
     document.title = t.name + " — JamboCampus";
     const hl = Array.isArray(t.highlights) ? t.highlights : [];
     const dep = t.deposit_ugx ? ("Pay just " + jamboPrice(t.deposit_ugx) + " deposit to reserve — balance after your visa is confirmed.") : "Staged payments — you never pay in full before your visa is confirmed.";
+    const art = t.image_url
+      ? `<img src="${t.image_url}" alt="${t.name}">`
+      : (typeof jamboTripArt === 'function' ? jamboTripArt(t.theme) : '');
     box.innerHTML = `
-      <div class="td-hero" style="background:${t.gradient || 'linear-gradient(135deg,#0a3d1f,#1a7a40)'}">
-        <div class="emoji">${t.emoji || '✈️'}</div>
-        <span class="td-tag">${TIER_LABEL[t.tier_required] || 'Explorer tier'}</span>
-        <h1>${t.flag ? t.flag + ' ' : ''}${t.name}</h1>
-        <div class="td-chips">
-          <span class="td-chip">📅 ${fmtDates(t)}</span>
-          <span class="td-chip">⏱️ ${t.duration || ''}</span>
-          <span class="td-chip">📍 ${t.destination}${t.country ? ', ' + t.country : ''}</span>
-          <span class="td-chip">👥 ${t.seats_left} of ${t.seats_total} spots left</span>
+      <div class="td-hero">
+        <div class="td-art">${art}</div>
+        <div class="td-scrim"></div>
+        <div class="td-hero-body">
+          <span class="td-tag">${TIER_LABEL[t.tier_required] || 'Explorer tier'}</span>
+          <h1>${t.flag ? t.flag + ' ' : ''}${t.name}</h1>
+          <div class="td-chips">
+            <span class="td-chip">📅 ${fmtDates(t)}</span>
+            <span class="td-chip">⏱️ ${t.duration || ''}</span>
+            <span class="td-chip">📍 ${t.destination}${t.country ? ', ' + t.country : ''}</span>
+            <span class="td-chip">👥 ${t.seats_left} of ${t.seats_total} spots left</span>
+          </div>
         </div>
       </div>
       <div class="td-grid">

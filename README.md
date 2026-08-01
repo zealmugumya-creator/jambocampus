@@ -130,6 +130,21 @@ Flow: the site calls the function with `{action:"request", code, phone, amount}`
 
 ---
 
+## 📧 Email receipts (optional)
+
+The `jambo-notify` Edge Function sends welcome/booking emails via [Resend](https://resend.com). It's **dormant** until you add secrets (Supabase → Edge Functions → Secrets):
+
+| Secret | Notes |
+|--------|-------|
+| `RESEND_API_KEY` | from resend.com |
+| `RESEND_FROM` | e.g. `JamboCampus <hello@yourdomain.com>` — needs a verified domain; until then Resend only delivers to your own account email |
+
+Signup sends a welcome email automatically when the member enters an email address. Until configured, it safely no-ops (WhatsApp remains the main channel).
+
+## 🖼️ Trip artwork
+
+Each trip shows original SVG destination art (`assets/trip-art.js`) chosen by its `theme` (savanna, hills, beach, city, pyramids, domes, mountain, river). To use a real photo instead, paste a **Photo URL** in the admin trip editor — it overrides the artwork.
+
 ## 📱 Installable app (PWA)
 
 The site is a full Progressive Web App — visitors can **install it to their home screen** like a native app:

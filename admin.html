@@ -275,7 +275,10 @@ function tripFormHtml(t){
      <div><label>Seats left</label><input id="tf-seatsl" type="number" value="${v(t.seats_left)}"></div>
      <div><label>Start date</label><input id="tf-start" type="date" value="${v(t.start_date)}"></div>
      <div><label>End date</label><input id="tf-end" type="date" value="${v(t.end_date)}"></div>
-     <div class="full"><label>CSS gradient (optional)</label><input id="tf-gradient" value="${v(t.gradient)}" placeholder="linear-gradient(135deg,#0a3d1f,#1a7a40)"></div>
+     <div><label>Artwork theme (used when no photo)</label><select id="tf-theme">
+       ${['savanna','hills','beach','city','pyramids','domes','mountain','river'].map(x=>`<option value="${x}" ${t.theme===x?'selected':''}>${x}</option>`).join('')}</select></div>
+     <div><label>Photo URL (optional — overrides artwork)</label><input id="tf-image" value="${v(t.image_url)}" placeholder="https://…"></div>
+     <div class="full"><label>CSS gradient (fallback, optional)</label><input id="tf-gradient" value="${v(t.gradient)}" placeholder="linear-gradient(135deg,#0a3d1f,#1a7a40)"></div>
      <div class="full"><label>Highlights (one per line)</label><textarea id="tf-highlights">${hl}</textarea></div>
      <div><label>Sort order</label><input id="tf-sort" type="number" value="${v(t.sort)||0}"></div>
    </div>
@@ -300,7 +303,8 @@ async function saveTrip(){
     start_date:g('tf-start').value||null, end_date:g('tf-end').value||null,
     gradient:g('tf-gradient').value.trim(),
     highlights:g('tf-highlights').value.split('\n').map(s=>s.trim()).filter(Boolean),
-    sort:parseInt(g('tf-sort').value)||0, featured:g('tf-featured').checked, active:g('tf-active').checked
+    sort:parseInt(g('tf-sort').value)||0, featured:g('tf-featured').checked, active:g('tf-active').checked,
+    theme:g('tf-theme').value, image_url:g('tf-image').value.trim()||null
   };
   if(!trip.slug||!trip.name){toast('Slug and name are required');return;}
   try{

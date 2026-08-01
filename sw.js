@@ -3,10 +3,10 @@
    loads directly. This avoids the "redirected response to a navigation"
    error (ERR_FAILED) that Cloudflare's .html→clean-URL redirects trigger.
    Only static same-origin assets are cached. Bump CACHE when assets change. */
-const CACHE = 'jambo-v4';
+const CACHE = 'jambo-v5';
 const ASSETS = [
   '/assets/jambo.js', '/assets/ui.js', '/assets/shell.js', '/assets/signup.js',
-  '/assets/app.css', '/assets/icon-192.png', '/assets/icon-512.png', '/manifest.webmanifest'
+  '/assets/trip-art.js', '/assets/app.css', '/assets/icon-192.png', '/assets/icon-512.png', '/manifest.webmanifest'
 ];
 
 self.addEventListener('install', (e) => {

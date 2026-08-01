@@ -82,6 +82,7 @@
             <div class="jsu-field"><label>Last name</label><input id="jsu-lname" placeholder="Kato"></div>
           </div>
           <div class="jsu-field"><label>Phone (MTN / Airtel)</label><input id="jsu-phone" type="tel" placeholder="+256 700 000 000"></div>
+          <div class="jsu-field"><label>Email (optional — for your receipt)</label><input id="jsu-email" type="email" placeholder="you@email.com"></div>
           <div class="jsu-field"><label>University / workplace</label>
             <select id="jsu-uni"><option value="">Select your institution</option>${uniList.map(u=>`<option>${u}</option>`).join("")}</select>
           </div>
@@ -132,6 +133,7 @@
     const fname = document.getElementById("jsu-fname").value.trim();
     const lname = document.getElementById("jsu-lname").value.trim();
     const phone = document.getElementById("jsu-phone").value.trim();
+    const email = document.getElementById("jsu-email").value.trim();
     const uni = document.getElementById("jsu-uni").value;
     const ref = document.getElementById("jsu-ref").value.trim();
     const btn = document.querySelector(".jsu-cta");
@@ -140,10 +142,13 @@
     try {
       const r = await jamboRpc("jambo_signup", {
         p_first_name: fname, p_last_name: lname, p_phone: phone,
-        p_email: null, p_university: uni, p_tier: selectedTier, p_ref_code: ref || null,
+        p_email: email || null, p_university: uni, p_tier: selectedTier, p_ref_code: ref || null,
       });
       myCode = r.referral_code;
       if (typeof jamboSetCode === "function") jamboSetCode(myCode); // stay signed in
+      if (email && typeof jamboNotify === "function") {
+        jamboNotify({ type: "welcome", email, name: fname, code: myCode, tier: selectedTier });
+      }
       document.getElementById("jsu-form").style.display = "none";
       document.getElementById("jsu-success").style.display = "block";
       document.getElementById("jsu-success-name").textContent =

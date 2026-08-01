@@ -35,11 +35,14 @@ function jamboTripCardHTML(t) {
   const hl = Array.isArray(t.highlights) ? t.highlights : [];
   const price = jamboPrice(t.price_ugx);
   const href = "trip.html?slug=" + encodeURIComponent(t.slug || '');
+  const art = t.image_url
+    ? `<img src="${t.image_url}" alt="${t.name}" style="width:100%;height:100%;object-fit:cover">`
+    : (typeof jamboTripArt === 'function' ? jamboTripArt(t.theme)
+       : `<div style="width:100%;height:100%;background:${t.gradient || 'linear-gradient(135deg,#0a3d1f,#1a7a40)'}"></div>`);
   return `
     <div class="trip-card reveal" onclick="location.href='${href}'">
       <div class="trip-thumb">
-        <div class="trip-thumb-bg" style="background:${t.gradient || 'linear-gradient(135deg,#0a3d1f,#1a7a40)'}"></div>
-        <div class="trip-thumb-icon">${t.emoji || '✈️'}</div>
+        <div class="trip-thumb-bg">${art}</div>
       </div>
       <div class="trip-info">
         <span class="trip-tag">${TIER_LABEL[t.tier_required] || 'Explorer tier'}</span>
