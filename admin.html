@@ -59,6 +59,19 @@ tr:last-child td{border-bottom:none}
 .tripform .full{grid-column:1 / -1}
 .tripform .row-inline{display:flex;gap:16px;align-items:center;margin-bottom:10px}
 .tripform .row-inline label{display:inline;margin:0}
+.an-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.an-kpi{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px}
+.an-kpi .n{font-family:'Syne';font-size:26px;font-weight:800;color:var(--forest)}
+.an-kpi .l{font-size:12px;color:var(--gray);margin-top:2px}
+.an-card{background:#fff;border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:18px}
+.an-card h3{font-family:'Syne';font-size:15px;color:var(--forest);margin-bottom:14px}
+.an-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;font-size:13px}
+.an-bar-row .lab{width:130px;color:var(--forest);flex-shrink:0}
+.an-bar-track{flex:1;background:var(--mist);border-radius:100px;height:16px;overflow:hidden}
+.an-bar-fill{height:100%;background:var(--leaf);border-radius:100px}
+.an-bar-row .val{width:46px;text-align:right;color:var(--gray);font-weight:600}
+.an-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:700px){.an-kpis{grid-template-columns:1fr 1fr}.an-cols{grid-template-columns:1fr}}
 .toast{position:fixed;bottom:24px;right:24px;background:var(--forest);color:#fff;padding:14px 20px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);transition:all .3s;z-index:50}
 .toast.show{opacity:1;transform:translateY(0)}
 @media(max-width:700px){.stats{grid-template-columns:repeat(2,1fr)}table{font-size:12px}th,td{padding:9px 8px}}
@@ -86,6 +99,7 @@ tr:last-child td{border-bottom:none}
     <button class="vtab active" id="vt-members" onclick="showView('members')">Members</button>
     <button class="vtab" id="vt-trips" onclick="showView('trips')">Trips</button>
     <button class="vtab" id="vt-bookings" onclick="showView('bookings')">Bookings</button>
+    <button class="vtab" id="vt-analytics" onclick="showView('analytics')">Analytics</button>
   </div>
 
   <!-- MEMBERS VIEW -->
@@ -133,6 +147,11 @@ tr:last-child td{border-bottom:none}
       </table>
     </div>
   </div>
+
+  <!-- ANALYTICS VIEW -->
+  <div id="view-analytics" class="hidden">
+    <div id="analytics-body"></div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -142,7 +161,7 @@ tr:last-child td{border-bottom:none}
 let PASS=null, DATA=[], TRIPS=[], BOOKINGS=[];
 
 function showView(v){
-  ['members','trips','bookings'].forEach(x=>{
+  ['members','trips','bookings','analytics'].forEach(x=>{
     document.getElementById('view-'+x).classList.toggle('hidden', x!==v);
     document.getElementById('vt-'+x).classList.toggle('active', x===v);
   });
@@ -182,6 +201,47 @@ function fill(res){
   renderTable();
   renderTrips();
   renderBookings();
+  renderAnalytics();
+}
+
+const TIER_PRICE={starter:10000,explorer:35000,voyager:75000,elite:180000};
+function bars(items){
+  const max=Math.max(1,...items.map(i=>i.v));
+  return items.map(i=>`<div class="an-bar-row"><div class="lab">${i.k}</div>
+    <div class="an-bar-track"><div class="an-bar-fill" style="width:${Math.round(i.v/max*100)}%;${i.color?'background:'+i.color:''}"></div></div>
+    <div class="val">${i.disp!=null?i.disp:i.v}</div></div>`).join('');
+}
+function renderAnalytics(){
+  const M=DATA||[], B=BOOKINGS||[];
+  const active=M.filter(m=>m.status==='active');
+  const mrr=active.reduce((s,m)=>s+(TIER_PRICE[m.tier]||0),0);
+  // signups last 8 weeks
+  const now=Date.now(), wk=[];
+  for(let i=7;i>=0;i--){wk.push({k:(i===0?'This wk':i+'w ago'),v:0});}
+  M.forEach(m=>{const d=Math.floor((now-new Date(m.created_at).getTime())/604800000);if(d>=0&&d<=7)wk[7-d].v++;});
+  // tiers
+  const tierCounts=['starter','explorer','voyager','elite'].map(t=>({k:t.charAt(0).toUpperCase()+t.slice(1),v:M.filter(m=>m.tier===t).length}));
+  // campuses
+  const uni={};M.forEach(m=>{if(m.university)uni[m.university]=(uni[m.university]||0)+1;});
+  const topUni=Object.entries(uni).map(([k,v])=>({k,v})).sort((a,b)=>b.v-a.v).slice(0,6);
+  // bookings by status
+  const bs=['requested','confirmed','cancelled'].map(s=>({k:s.charAt(0).toUpperCase()+s.slice(1),v:B.filter(b=>b.status===s).length,
+    color:s==='confirmed'?'#1a7a40':s==='cancelled'?'#ff6b6b':'#e8953a'}));
+
+  document.getElementById('analytics-body').innerHTML=`
+    <div class="an-kpis">
+      <div class="an-kpi"><div class="n">${jamboFmt(M.length)}</div><div class="l">Total members</div></div>
+      <div class="an-kpi"><div class="n">${jamboFmt(active.length)}</div><div class="l">Active (paying)</div></div>
+      <div class="an-kpi"><div class="n">UGX ${jamboFmt(mrr)}</div><div class="l">Est. monthly revenue</div></div>
+      <div class="an-kpi"><div class="n">${jamboFmt(B.length)}</div><div class="l">Booking requests</div></div>
+    </div>
+    <div class="an-card"><h3>New signups — last 8 weeks</h3>${bars(wk)}</div>
+    <div class="an-cols">
+      <div class="an-card"><h3>Members by plan</h3>${bars(tierCounts)}</div>
+      <div class="an-card"><h3>Bookings by status</h3>${B.length?bars(bs):'<div class="muted" style="font-size:13px">No bookings yet.</div>'}</div>
+    </div>
+    <div class="an-card"><h3>Top campuses</h3>${topUni.length?bars(topUni):'<div class="muted" style="font-size:13px">No data yet.</div>'}</div>
+    <div class="muted" style="font-size:12px">Revenue estimate = active members × their tier's monthly fee (Starter 10k · Explorer 35k · Voyager 75k · Elite 180k). Actual credits are a separate liability.</div>`;
 }
 
 function renderTable(){
