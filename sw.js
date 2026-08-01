@@ -1,8 +1,8 @@
 /* JamboCampus service worker — app-shell cache, offline support.
    Bump CACHE when you change cached files to force an update. */
-const CACHE = 'jambo-v2';
+const CACHE = 'jambo-v3';
 const ASSETS = [
-  '/', '/index.html', '/trips.html', '/membership.html', '/refer.html',
+  '/', '/index.html', '/trips.html', '/trip.html', '/membership.html', '/refer.html',
   '/dashboard.html', '/documents.html', '/legal.html',
   '/assets/jambo.js', '/assets/ui.js', '/assets/shell.js', '/assets/signup.js',
   '/assets/app.css', '/assets/icon-192.png', '/assets/icon-512.png', '/manifest.webmanifest'

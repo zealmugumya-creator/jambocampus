@@ -143,6 +143,7 @@
         p_email: null, p_university: uni, p_tier: selectedTier, p_ref_code: ref || null,
       });
       myCode = r.referral_code;
+      if (typeof jamboSetCode === "function") jamboSetCode(myCode); // stay signed in
       document.getElementById("jsu-form").style.display = "none";
       document.getElementById("jsu-success").style.display = "block";
       document.getElementById("jsu-success-name").textContent =

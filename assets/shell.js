@@ -25,6 +25,9 @@
   .jsh-join{background:#0a3d1f;color:#f5c842}
   .jsh-install{background:transparent;color:#1a7a40;border:1.5px solid #1a7a40;display:none}
   .jsh-dark .jsh-install{color:#6fc93f;border-color:#6fc93f}
+  .jsh-me{background:#e8f0e9;color:#0a3d1f;display:inline-flex;align-items:center;gap:7px}
+  .jsh-me b{color:#1a7a40}
+  .jsh-ava{width:22px;height:22px;border-radius:50%;background:#1a7a40;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
   .jsh-tabbar{position:fixed;bottom:0;left:0;right:0;z-index:900;display:flex;
     background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);border-top:1px solid rgba(10,61,31,0.1);
     padding:6px 4px calc(6px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
@@ -79,6 +82,22 @@
     if (window.jamboDeferredPrompt) {
       document.querySelectorAll("[data-install]").forEach((b) => (b.style.display = ""));
     }
+
+    // if signed in, swap the Join button for a member chip (name + live credits)
+    (async () => {
+      if (typeof jamboCurrentMember !== "function") return;
+      const m = await jamboCurrentMember();
+      if (!m) return;
+      const actions = top.querySelector(".jsh-actions");
+      const join = actions.querySelector(".jsh-join");
+      if (join) join.remove();
+      const chip = document.createElement("a");
+      chip.className = "jsh-btn jsh-me";
+      chip.href = "dashboard.html";
+      chip.innerHTML = '<span class="jsh-ava">' + ((m.first_name || "?")[0] || "?").toUpperCase() + "</span>" +
+        (m.first_name || "Me") + " · <b>" + jamboFmt(m.credits_balance) + "</b>";
+      actions.appendChild(chip);
+    })();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build);

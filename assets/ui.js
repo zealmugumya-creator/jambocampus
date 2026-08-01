@@ -34,8 +34,9 @@ function jamboPrice(v) {
 function jamboTripCardHTML(t) {
   const hl = Array.isArray(t.highlights) ? t.highlights : [];
   const price = jamboPrice(t.price_ugx);
+  const href = "trip.html?slug=" + encodeURIComponent(t.slug || '');
   return `
-    <div class="trip-card reveal">
+    <div class="trip-card reveal" onclick="location.href='${href}'">
       <div class="trip-thumb">
         <div class="trip-thumb-bg" style="background:${t.gradient || 'linear-gradient(135deg,#0a3d1f,#1a7a40)'}"></div>
         <div class="trip-thumb-icon">${t.emoji || '✈️'}</div>
@@ -45,12 +46,12 @@ function jamboTripCardHTML(t) {
         <div class="trip-name">${t.flag ? t.flag + ' ' : ''}${t.name}</div>
         <div class="trip-meta">📅 ${t.duration || ''} &nbsp;·&nbsp; 👥 ${t.seats_left} spots</div>
         <div class="trip-price-row"><div class="trip-price">${price}</div>
-          <button class="trip-book-btn" onclick="openModal(event)">Book now</button></div>
+          <button class="trip-book-btn" onclick="event.stopPropagation();location.href='${href}'">View trip</button></div>
       </div>
       <div class="trip-overlay">
         <ul class="trip-highlights">${hl.map((h) => '<li>✓ ' + h + '</li>').join('')}</ul>
         <div class="trip-price-row"><div class="trip-price">${price}</div>
-          <button class="trip-book-btn" onclick="openModal(event)">Book with credits</button></div>
+          <button class="trip-book-btn" onclick="event.stopPropagation();location.href='${href}'">See details →</button></div>
       </div>
     </div>`;
 }

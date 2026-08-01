@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trip — JamboCampus</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a3d1f">
+<link rel="icon" type="image/png" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css">
+<style>
+.td-hero{border-radius:26px;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end;padding:28px;color:#fff;position:relative;overflow:hidden}
+.td-hero .emoji{position:absolute;top:16px;right:24px;font-size:110px;opacity:.9}
+.td-tag{display:inline-block;background:var(--gold);color:var(--forest);font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;text-transform:uppercase;width:fit-content;margin-bottom:10px}
+.td-hero h1{font-family:'Syne',sans-serif;font-size:clamp(30px,5vw,46px);font-weight:800;line-height:1.05}
+.td-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.td-chip{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.2);border-radius:100px;padding:6px 14px;font-size:13px}
+.td-grid{display:grid;grid-template-columns:1fr 340px;gap:32px;margin-top:32px;align-items:start}
+.td-incl{list-style:none}
+.td-incl li{background:#fff;border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;font-size:14px;color:var(--ink);display:flex;gap:10px}
+.td-incl li::before{content:'✓';color:var(--leaf);font-weight:800}
+.td-book{background:#fff;border:1px solid var(--border);border-radius:22px;padding:24px;position:sticky;top:76px}
+.td-price{font-family:'Syne',sans-serif;font-size:38px;font-weight:800;color:var(--forest);line-height:1}
+.td-price small{font-size:14px;color:var(--gray);font-weight:400}
+.td-dep{background:var(--mist);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--forest);margin:16px 0}
+.td-row{display:flex;justify-content:space-between;font-size:14px;padding:8px 0;border-bottom:1px solid var(--border)}
+.td-row:last-of-type{border-bottom:none}
+.td-row .k{color:var(--gray)}.td-row .v{font-weight:600;color:var(--forest)}
+.td-book .btn-primary,.td-book .btn-ghost{width:100%;justify-content:center;margin-top:8px}
+.td-note{font-size:12px;color:var(--gray);margin-top:12px;text-align:center;line-height:1.5}
+.td-loading,.td-error{padding:60px 0;text-align:center;color:var(--gray)}
+@media(max-width:820px){.td-grid{grid-template-columns:1fr}.td-book{position:static}}
+</style>
+</head>
+<body>
+<div class="page">
+  <a href="trips.html" style="color:var(--leaf);text-decoration:none;font-size:14px;font-weight:600">← All trips</a>
+  <div id="td-content"><div class="td-loading">Loading trip…</div></div>
+</div>
+
+<a href="https://wa.me/256782806631" class="wa-float" target="_blank">💬</a>
+
+<script src="assets/jambo.js"></script>
+<script src="assets/ui.js"></script>
+<script src="assets/signup.js"></script>
+<script src="assets/shell.js"></script>
+<script>
+let TRIP = null;
+
+function bookTrip() {
+  const code = jamboGetCode();
+  if (code && TRIP) {
+    const msg = "Hi JamboCampus! I'd like to book the " + TRIP.name + " trip (" + jamboPrice(TRIP.price_ugx) + "). My member code is " + code + ".";
+    window.open(jamboWaLink(msg), "_blank");
+  } else {
+    openModal();
+  }
+}
+
+function fmtDates(t) {
+  if (!t.start_date) return t.duration || "Dates TBA";
+  const opt = { day: "numeric", month: "short" };
+  try {
+    const s = new Date(t.start_date).toLocaleDateString("en-GB", opt);
+    const e = t.end_date ? new Date(t.end_date).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+    return s + (e ? " – " + e : "");
+  } catch (x) { return t.duration || ""; }
+}
+
+async function loadTrip() {
+  const slug = new URLSearchParams(location.search).get("slug");
+  const box = document.getElementById("td-content");
+  if (!slug) { box.innerHTML = '<div class="td-error">No trip selected. <a href="trips.html">Browse trips →</a></div>'; return; }
+  try {
+    const rows = await jamboSelect("jambo_trips?slug=eq." + encodeURIComponent(slug) + "&select=*&limit=1");
+    if (!rows || !rows.length) { box.innerHTML = '<div class="td-error">Trip not found. <a href="trips.html">Browse trips →</a></div>'; return; }
+    const t = rows[0]; TRIP = t;
+    document.title = t.name + " — JamboCampus";
+    const hl = Array.isArray(t.highlights) ? t.highlights : [];
+    const dep = t.deposit_ugx ? ("Pay just " + jamboPrice(t.deposit_ugx) + " deposit to reserve — balance after your visa is confirmed.") : "Staged payments — you never pay in full before your visa is confirmed.";
+    box.innerHTML = `
+      <div class="td-hero" style="background:${t.gradient || 'linear-gradient(135deg,#0a3d1f,#1a7a40)'}">
+        <div class="emoji">${t.emoji || '✈️'}</div>
+        <span class="td-tag">${TIER_LABEL[t.tier_required] || 'Explorer tier'}</span>
+        <h1>${t.flag ? t.flag + ' ' : ''}${t.name}</h1>
+        <div class="td-chips">
+          <span class="td-chip">📅 ${fmtDates(t)}</span>
+          <span class="td-chip">⏱️ ${t.duration || ''}</span>
+          <span class="td-chip">📍 ${t.destination}${t.country ? ', ' + t.country : ''}</span>
+          <span class="td-chip">👥 ${t.seats_left} of ${t.seats_total} spots left</span>
+        </div>
+      </div>
+      <div class="td-grid">
+        <div>
+          <h2 class="section-title" style="font-size:24px;margin-bottom:16px">What's included</h2>
+          <ul class="td-incl">${hl.map((h) => '<li>' + h + '</li>').join('')}</ul>
+          <p style="color:var(--gray);font-size:14px;margin-top:16px">All-inclusive group package. Credits cover up to 70% of the price; the rest is payable in installments. Visa assistance and travel insurance included where applicable.</p>
+        </div>
+        <div class="td-book">
+          <div class="td-price">${jamboPrice(t.price_ugx)} <small>/ person</small></div>
+          <div class="td-dep">🔒 ${dep}</div>
+          <div class="td-row"><span class="k">Plan required</span><span class="v">${(t.tier_required||'explorer').replace(/^./,c=>c.toUpperCase())}</span></div>
+          <div class="td-row"><span class="k">Group size</span><span class="v">${t.seats_total} travellers</span></div>
+          <div class="td-row"><span class="k">Spots left</span><span class="v">${t.seats_left}</span></div>
+          <button class="btn-primary" onclick="bookTrip()">✈ Book this trip</button>
+          <a class="btn-ghost" href="documents.html#visas">Check visa & documents</a>
+          <div class="td-note">Not a member yet? Booking will help you join first — your credits start covering trips from month one.</div>
+        </div>
+      </div>`;
+    jamboReveal();
+  } catch (e) {
+    box.innerHTML = '<div class="td-error">Could not load this trip. <a href="trips.html">Browse trips →</a></div>';
+  }
+}
+loadTrip();
+</script>
+</body>
+</html>

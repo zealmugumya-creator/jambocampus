@@ -61,6 +61,19 @@ function jamboFmt(n) {
   return Number(n || 0).toLocaleString("en-US");
 }
 
+/* ---------- Session (persistent login by referral code) ---------- */
+function jamboGetCode() { try { return localStorage.getItem("jambo_code") || ""; } catch (e) { return ""; } }
+function jamboSetCode(c) { try { if (c) localStorage.setItem("jambo_code", String(c).toUpperCase()); } catch (e) {} }
+function jamboLogout() { try { localStorage.removeItem("jambo_code"); } catch (e) {} location.href = "index.html"; }
+async function jamboCurrentMember() {
+  const code = jamboGetCode();
+  if (!code) return null;
+  try {
+    const m = await jamboRpc("jambo_get_member", { p_code: code });
+    return m && !m.error ? m : null;
+  } catch (e) { return null; }
+}
+
 // Rewrite every wa.me/256700000000 placeholder link on the page to the configured number
 function jamboApplyWhatsappLinks() {
   document.querySelectorAll('a[href*="wa.me/256700000000"]').forEach((a) => {
