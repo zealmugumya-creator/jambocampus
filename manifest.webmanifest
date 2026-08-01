@@ -2,7 +2,7 @@
   "name": "JamboCampus — Travel the World, Pay Monthly",
   "short_name": "JamboCampus",
   "description": "Uganda's subscription travel company for students. Subscribe monthly, earn travel credits, explore the world in groups.",
-  "start_url": "/index.html?src=pwa",
+  "start_url": "/?src=pwa",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0a3d1f",

@@ -1,9 +1,10 @@
-/* JamboCampus service worker — app-shell cache, offline support.
-   Bump CACHE when you change cached files to force an update. */
-const CACHE = 'jambo-v3';
+/* JamboCampus service worker.
+   IMPORTANT: navigations are NOT intercepted — the browser handles all page
+   loads directly. This avoids the "redirected response to a navigation"
+   error (ERR_FAILED) that Cloudflare's .html→clean-URL redirects trigger.
+   Only static same-origin assets are cached. Bump CACHE when assets change. */
+const CACHE = 'jambo-v4';
 const ASSETS = [
-  '/', '/index.html', '/trips.html', '/trip.html', '/membership.html', '/refer.html',
-  '/dashboard.html', '/documents.html', '/legal.html',
   '/assets/jambo.js', '/assets/ui.js', '/assets/shell.js', '/assets/signup.js',
   '/assets/app.css', '/assets/icon-192.png', '/assets/icon-512.png', '/manifest.webmanifest'
 ];
@@ -26,21 +27,19 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;
+  if (req.method !== 'GET') return;
+  // Never intercept page navigations / documents — let the network handle them.
+  if (req.mode === 'navigate' || req.destination === 'document') return;
   const url = new URL(req.url);
-  // Only handle same-origin GETs. Supabase RPC/reads (cross-origin, POST) always hit the network.
-  if (req.method !== 'GET' || url.origin !== location.origin) return;
-
+  if (url.origin !== location.origin) return;
+  // Cache-first for static assets only.
   e.respondWith(
-    caches.match(req).then((cached) => {
-      const network = fetch(req).then((res) => {
-        if (res && res.status === 200) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
-        }
-        return res;
-      }).catch(() => cached || caches.match('/index.html'));
-      // stale-while-revalidate: serve cache immediately, refresh in background
-      return cached || network;
-    })
+    caches.match(req).then((cached) => cached || fetch(req).then((res) => {
+      if (res && res.status === 200) {
+        const cp = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, cp));
+      }
+      return res;
+    }))
   );
 });
