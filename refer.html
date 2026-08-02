@@ -21,6 +21,7 @@
 </div>
 
 <div class="page">
+  <div id="my-ref-panel" style="display:none" class="block"></div>
   <section class="block">
     <div class="credits-grid" style="align-items:center">
       <div class="ref-visual reveal">
@@ -73,6 +74,41 @@
 <script>
   jamboReveal();
   jamboLoadLeaderboard('#lb-list', '#lb-section');
+
+  function myShareWA(code){
+    const link=jamboRefLink(code);
+    window.open('https://wa.me/?text='+encodeURIComponent("Join me on JamboCampus and explore the world from UGX 10,000/month! Use my link so we both earn bonus travel credits: "+link),'_blank');
+  }
+  function myCopy(code){ navigator.clipboard.writeText(jamboRefLink(code)).then(()=>alert('Link copied!')); }
+
+  async function loadMyReferral(){
+    if(typeof jamboCurrentMember!=='function') return;
+    const m=await jamboCurrentMember();
+    if(!m) return;
+    const link=jamboRefLink(m.referral_code);
+    const refs=(m.referrals||[]);
+    const list=refs.length
+      ? refs.map(r=>`<div class="lb-row"><div class="lb-name">${r.name||'Friend'} <span class="lb-uni">· ${r.status}${r.level===2?' · 2nd level':''}</span></div><div class="lb-refs">${r.credited>0?'+'+jamboFmt(r.credited):'pending'}</div></div>`).join('')
+      : '<div style="color:var(--gray);font-size:14px;padding:8px 2px">No friends yet — share your link above and they appear here instantly.</div>';
+    const panel=document.getElementById('my-ref-panel');
+    panel.innerHTML=`
+      <div class="cta-band" style="text-align:left;padding:28px">
+        <p class="section-label" style="color:var(--lime);margin-bottom:8px">Your referral link</p>
+        <div style="font-family:monospace;color:#fff;background:rgba(255,255,255,0.12);padding:12px 14px;border-radius:10px;word-break:break-all;margin-bottom:14px">${link}</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-gold" onclick="myShareWA('${m.referral_code}')">💬 Share on WhatsApp</button>
+          <button class="btn-ghost" style="border-color:rgba(255,255,255,0.3);color:#fff" onclick="myCopy('${m.referral_code}')">🔗 Copy link</button>
+        </div>
+        <div style="display:flex;gap:28px;margin-top:22px;color:#fff;flex-wrap:wrap">
+          <div><div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800;color:var(--gold)">${jamboFmt(m.referral_earned||0)}</div><div style="font-size:12px;opacity:.7">credits earned</div></div>
+          <div><div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800">${jamboFmt(m.referral_pending||0)}</div><div style="font-size:12px;opacity:.7">pending</div></div>
+          <div><div style="font-family:'Syne',sans-serif;font-size:30px;font-weight:800">${m.referrals_l1||0}</div><div style="font-size:12px;opacity:.7">friends joined</div></div>
+        </div>
+      </div>
+      <div class="leaderboard" style="margin-top:16px">${list}</div>`;
+    panel.style.display='';
+  }
+  loadMyReferral();
 </script>
 </body>
 </html>

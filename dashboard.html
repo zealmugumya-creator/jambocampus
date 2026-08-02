@@ -125,7 +125,14 @@ input:focus{border-color:var(--leaf)}
     </div>
   </div>
 
-  <div class="section-h">My trips</div>
+  <div class="section-h">My referrals</div>
+  <div class="grid2" style="margin-bottom:14px">
+    <div class="card"><h3>Earned from referrals</h3><div class="big" id="d-ref-earned">0</div><div class="small">credits in your wallet</div></div>
+    <div class="card"><h3>Pending</h3><div class="big" id="d-ref-pending">0</div><div class="small">unlocks when they pay</div></div>
+  </div>
+  <div id="d-ref-list"></div>
+
+  <div class="section-h" style="margin-top:26px">My trips</div>
   <div id="d-trips"><div class="empty">No trips yet. <a href="trips.html">Browse trips →</a></div></div>
 
   <div class="section-h" style="margin-top:26px">Credit history</div>
@@ -188,6 +195,25 @@ function render(m){
         <div class="ledger-delta ${r.delta>=0?'plus':'minus'}">${r.delta>=0?'+':''}${jamboFmt(r.delta)}</div>
       </div>`).join('');
   }
+  document.getElementById('d-ref-earned').textContent=jamboFmt(m.referral_earned||0);
+  document.getElementById('d-ref-pending').textContent=jamboFmt(m.referral_pending||0);
+  const refs=(m.referrals||[]);
+  const rl=document.getElementById('d-ref-list');
+  if(!refs.length){
+    rl.innerHTML='<div class="empty">No referrals yet. Share your link above — friends appear here the moment they join.</div>';
+  }else{
+    rl.innerHTML='<div class="ledger">'+refs.map(r=>{
+      const credited=r.credited>0;
+      const badge=credited?('+'+jamboFmt(r.credited)+' ✓'):'pending';
+      const color=credited?'var(--leaf)':'var(--gray)';
+      return `<div class="ledger-row">
+        <div><div class="ledger-reason">${r.name||'Friend'}${r.level===2?' <span style="color:var(--gray);font-weight:400">(2nd level)</span>':''}</div>
+        <div class="ledger-date">${r.status.charAt(0).toUpperCase()+r.status.slice(1)} · ${fmtDate(r.joined_at)}</div></div>
+        <div class="ledger-delta" style="color:${color};font-size:14px">${badge}</div>
+      </div>`;
+    }).join('')+'</div>';
+  }
+
   const tripsBox=document.getElementById('d-trips');
   const trips=(m.bookings||[]);
   const daysTo=(d)=> d ? Math.ceil((new Date(d+'T00:00:00')-Date.now())/86400000) : null;
